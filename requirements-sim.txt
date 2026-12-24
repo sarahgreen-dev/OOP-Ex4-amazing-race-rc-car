@@ -1,0 +1,2 @@
+-r requirements.txt
+gym-donkeycar @ git+https://github.com/tawnkramer/gym-donkeycar

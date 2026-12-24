@@ -9,6 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from control.controller import Controller
 from perception.real_lane import LaneDetector
+from sim.sim_lane import SimLaneDetector
 
 W, H = 848, 478
 
@@ -43,6 +44,19 @@ def drive(img, frames=15):
 
 
 class TestLane(unittest.TestCase):
+    def test_simulator_picture(self):
+        img = cv2.imread(str(Path(__file__).resolve().parents[1] / "docs/img/waveshare_fpv.png"))
+        img = cv2.resize(img, (160, 120), interpolation=cv2.INTER_AREA)
+        path, source = SimLaneDetector().detect(img)
+        self.assertEqual(source, "dashes")
+        self.assertLess(abs(path[0][0]), 0.3)       # the car is near the center
+
+    def test_light_pink_track(self):
+        pink = cv2.multiply(draw_track(), (0.86, 0.80, 1.0, 0))
+        wheel, _, source = drive(pink)
+        self.assertEqual(source, "dashes")
+        self.assertAlmostEqual(wheel, 50, delta=3)
+
     def test_straight(self):
         wheel, speed, source = drive(draw_track())
         self.assertEqual(source, "dashes")

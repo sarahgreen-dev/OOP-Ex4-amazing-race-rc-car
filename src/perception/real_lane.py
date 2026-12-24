@@ -15,24 +15,24 @@ Floor units: 1.0 = half a lane width. X = right, Z = forward from the camera.
 import cv2
 import numpy as np
 
-# ---- camera (measured from the course videos, as a fraction of the image) ---
-HORIZON = 0.495         # row where parallel lines meet
-CAM_HEIGHT = 0.592      # camera height in floor units
-FOCAL = 0.40            # focal length / image width
-# ---- marks ------------------------------------------------------------------
-ROI_TOP = 0.54          # ignore everything above this row
-DARK = 0.62             # a mark is darker than 62% of the paper around it
-DASH_LEN = (0.07, 0.55) # allowed dash length (floor units)
-DASH_WID = 0.22         # maximum dash width
-SOLID_LEN = 0.9         # a longer mark is a solid border
-MAX_HOP = 1.0           # maximum distance between neighbouring dashes
-MAX_BEND = 60           # maximum turn (degrees) between two hops
-MIN_PAPER = 0.4         # less white than this = the car is not on the track
-HOLD_FRAMES = 8         # how long to keep the last answer
-
-
 class LaneDetector:
     """Call detect(frame) on each frame. It remembers the previous frame."""
+
+    # ---- camera (measured from the course videos, as a fraction of the image) ---
+    HORIZON = 0.495         # row where parallel lines meet
+    CAM_HEIGHT = 0.592      # camera height in floor units
+    FOCAL = 0.40            # focal length / image width
+    # ---- marks ------------------------------------------------------------------
+    ROI_TOP = 0.54          # ignore everything above this row
+    DARK = 0.62             # a mark is darker than 62% of the paper around it
+    DASH_LEN = (0.07, 0.55) # allowed dash length (floor units)
+    DASH_WID = 0.22         # maximum dash width
+    SOLID_LEN = 0.9         # a longer mark is a solid border
+    MAX_HOP = 1.0           # maximum distance between neighbouring dashes
+    MIN_AREA = 12           # smaller marks (in pixels) are noise
+    MAX_BEND = 60           # maximum turn (degrees) between two hops
+    MIN_PAPER = 0.4         # less white than this = the car is not on the track
+    HOLD_FRAMES = 8         # how long to keep the last answer
 
     def __init__(self):
         self.path = None        # last center line, floor points (N x 2)
@@ -40,25 +40,25 @@ class LaneDetector:
 
     # ---- image <-> floor ----------------------------------------------------
     def to_floor(self, x, y):
-        dy = np.maximum(np.asarray(y, float) - HORIZON * self.h, 1)
-        scale = CAM_HEIGHT / dy
+        dy = np.maximum(np.asarray(y, float) - self.HORIZON * self.h, 1)
+        scale = self.CAM_HEIGHT / dy
         return np.stack([(np.asarray(x, float) - self.w / 2) * scale,
-                         FOCAL * self.w * scale], axis=-1)
+                         self.FOCAL * self.w * scale], axis=-1)
 
     def to_image(self, pts):
         z = np.maximum(pts[:, 1], 0.05)
-        x = pts[:, 0] / z * FOCAL * self.w + self.w / 2
-        y = FOCAL * self.w * CAM_HEIGHT / z + HORIZON * self.h
+        x = pts[:, 0] / z * self.FOCAL * self.w + self.w / 2
+        y = self.FOCAL * self.w * self.CAM_HEIGHT / z + self.HORIZON * self.h
         return np.stack([x, y], axis=1)
 
     def on_track(self, frame):
         """Is the floor in front of the car mostly white paper?"""
         hsv = cv2.cvtColor(frame[int(self.h * 0.62)::2, ::2], cv2.COLOR_BGR2HSV)
-        return ((hsv[..., 2] > 110) & (hsv[..., 1] < 90)).mean() > MIN_PAPER
+        return ((hsv[..., 2] > 110) & (hsv[..., 1] < 90)).mean() > self.MIN_PAPER
 
     # ---- step 1: black marks on white paper ---------------------------------
     def marks_mask(self, frame):
-        top = int(self.h * ROI_TOP)
+        top = int(self.h * self.ROI_TOP)
         gray = cv2.cvtColor(frame[top:], cv2.COLOR_BGR2GRAY)
         gray = cv2.GaussianBlur(gray, (3, 3), 0)
         level, _ = cv2.threshold(gray, 0, 255, cv2.THRESH_OTSU)
@@ -69,7 +69,7 @@ class LaneDetector:
         paper = paper[k:-k, k:-k]
         # brightness of the paper around each pixel
         light = cv2.blur(cv2.dilate(gray, np.ones((k, k), np.uint8)), (k, k))
-        dark = (gray < DARK * light).astype(np.uint8)
+        dark = (gray < self.DARK * light).astype(np.uint8)
         return dark & paper, top
 
     # ---- steps 2 + 3: dashes and borders ------------------------------------
@@ -78,7 +78,7 @@ class LaneDetector:
         dashes, solids = [], []
         for i in range(1, n):
             x, y, bw, bh, area = stats[i]
-            if area < 12:
+            if area < self.MIN_AREA:
                 continue
             ys, xs = np.nonzero(labels[y:y + bh, x:x + bw] == i)
             pts = self.to_floor(xs + x, ys + y + top)
@@ -87,9 +87,9 @@ class LaneDetector:
             along = (pts - mid) @ vecs[:, 1]
             across = (pts - mid) @ vecs[:, 0]
             length, width = np.ptp(along), np.ptp(across)
-            if length > SOLID_LEN:
+            if length > self.SOLID_LEN:
                 solids.append(pts)
-            elif DASH_LEN[0] < length < DASH_LEN[1] and width < DASH_WID:
+            elif self.DASH_LEN[0] < length < self.DASH_LEN[1] and width < self.DASH_WID:
                 dashes.append((mid, vecs[:, 1]))
         # a small mark that touches a border is a broken piece of that border
         dashes = [d for d in dashes
@@ -97,8 +97,7 @@ class LaneDetector:
         return dashes, solids
 
     # ---- step 4: hop from dash to dash --------------------------------------
-    @staticmethod
-    def hop(dashes, start, direction):
+    def hop(self, dashes, start, direction):
         used, cur, d = [start], start, direction
         while len(used) < 12:
             best, best_cost = None, 1e9
@@ -107,11 +106,11 @@ class LaneDetector:
                     continue
                 step = mid - dashes[cur][0]
                 dist = np.linalg.norm(step)
-                if not 0.1 < dist < MAX_HOP:
+                if not 0.1 < dist < self.MAX_HOP:
                     continue
                 bend = np.degrees(np.arccos(np.clip(step @ d / dist, -1, 1)))
                 cost = dist * (1 + bend / 30)
-                if bend < MAX_BEND and cost < best_cost:
+                if bend < self.MAX_BEND and cost < best_cost:
                     best, best_cost = j, cost
             if best is None:
                 break
@@ -194,7 +193,7 @@ class LaneDetector:
             self.path, self.missing = path, 0
             return path, source
         self.missing += 1
-        if self.path is not None and self.missing <= HOLD_FRAMES:
+        if self.path is not None and self.missing <= self.HOLD_FRAMES:
             return self.path, "hold"
         self.path = None
         return None, "lost"

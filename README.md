@@ -60,21 +60,30 @@ Every race produces:
 │   ├── perception/
 │   │   ├── real_lane.py       # lane center on the real track
 │   │   └── lane_overlay.py    # first test on one simulator image
-│   └── control/
-│       └── controller.py      # wheel and speed
+│   ├── control/
+│   │   └── controller.py      # wheel and speed
+│   ├── sim/
+│   │   ├── drive.py           # drives the simulator by itself
+│   │   └── sim_lane.py        # lane center on the simulator track
+│   └── app/                   # smartphone web app
+│       ├── server.py          # start here
+│       ├── race.py            # one race: drive and record
+│       └── index.html         # the page
 ├── tests/
-│   └── test_lane.py           # automatic tests
+│   ├── test_lane.py           # tests of lane detection and control
+│   └── test_app.py            # tests of the web app
 ├── recordings/                # outputs (created when you run the code)
-└── requirements.txt
+├── requirements.txt
+└── requirements-sim.txt       # extra package for the simulator
 ```
 
-Planned: `src/sim/` (driving in the simulation), `src/app/` (smartphone web app), `docs/results.md`.
+Planned: `docs/results.md`.
 
 ## 6. Tech Stack
 
 - **Python 3**
 - OpenCV, NumPy (vision and video)
-- Flask or FastAPI (web app, planned)
+- Flask (web app)
 - Simulation: Donkey Car simulator (`waveshare` track)
 
 ## 7. Getting Started
@@ -96,6 +105,22 @@ python src/process_video.py path/to/video.mp4
 This creates `recordings/<name>_overlay.mp4` and `recordings/<name>.csv`.
 In the video, the yellow line is the lane center and the red dot is the point the car aims at.
 
+**Run the phone app** (for now it plays a recorded video instead of the live car):
+
+```bash
+python src/app/server.py path/to/video.mp4
+```
+
+Open the printed address on a phone in the same Wi-Fi and press START. Every run saves the original video, the overlay video and the CSV in `recordings/`.
+
+**Drive in the simulator** (Donkey Car, `waveshare` track):
+
+1. Download the simulator from the [gym-donkeycar releases page](https://github.com/tawnkramer/gym-donkeycar/releases) and start it. Stay on its menu screen.
+2. Install its Python package (Git is needed): `python -m pip install -r requirements-sim.txt`
+3. Run `python src/sim/drive.py` for a 1-minute race with no human control.
+
+It prints the laps and the lane departures, and saves both videos and the CSV in `recordings/`.
+
 **Run the tests:**
 
 ```bash
@@ -107,8 +132,9 @@ python -m unittest discover tests
 | Part | Status |
 |---|---|
 | Lane center, wheel and speed on real video | Working (white track) |
-| Driving in the simulation | Not done yet |
-| Live car, web app | Not done yet |
+| Driving in the simulation | Working |
+| Web app | Working on recorded video |
+| Live car | Not done yet |
 
 ## 8. License
 
