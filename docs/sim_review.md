@@ -102,12 +102,21 @@ CARLA and the Udacity simulator were considered at the start but not evaluated, 
 | Custom tracks | Menu tracks; import possible (to verify) | YAML maps (per README, not tested) | Yes |
 | Maintenance | Recent versions available | Not checked (needs old libraries: gym, Python 3.9, pyglet 1.5.27) | N/A |
 
-## 6. Preliminary conclusion
+## 6. Decision
 
-**Preliminary (not final).** Donkey Car with the `waveshare` track is still the preferred candidate: its light surface and lane structure (two solid boundaries and a dashed center line) are the closest to our real track, it has built-in lap and cross-track-error metrics, and its setup is simpler. Duckietown runs on Windows after three fixes and is a possible backup, but it has a dark surface with light lines, no lap metrics, and one fragile package patch. Remaining steps before deciding:
-1. Run a first lane-detection test on `waveshare` frames (is the dashed line detectable at 120 x 160 x 3?).
+We chose the **Donkey Car simulator with the `waveshare` track**. Reasons:
+- **Light surface:** closest to our real track, unlike most other simulator tracks (light lines on dark ground).
+- **Similar lane structure:** two solid boundary lines and a dashed center line, as on our real track.
+- **Built-in metrics:** `info` gives the lap count, lap time and cross-track error (`cte`), which the benchmark needs directly.
+- **Stable setup:** a downloaded simulator and a current Python package, with no source patches (unlike Duckietown).
+
+**Fallbacks:**
+1. **Gym-Duckietown:** works on Windows after three fixes, but it has a dark surface with light lines, no lap metrics, and one fragile package patch.
+2. **Self-built simple simulation:** matches our black-on-white track, but needs more work to build and validate.
+
+**Next checks:**
+1. Run lane detection on a sequence of `waveshare` frames (is the dashed line detectable at 120 x 160 x 3?).
 2. Check whether a custom black-on-white track can be imported into Donkey Car.
-3. Decide between using an existing simulation and building the simple one.
 
 ## 7. Open question
 
