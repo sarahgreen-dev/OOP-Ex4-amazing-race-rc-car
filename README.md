@@ -53,11 +53,10 @@ Every race produces:
 ```
 .
 ├── README.md              # problem, scope, usage
-├── TODO.md                # task checklist
 ├── docs/
 │   ├── SRS.md             # Software Requirements Specification
 │   ├── sim_review.md      # technical review of simulations
-│   └── results.md         # framework results and conclusions
+│   └── results.md         # framework results and conclusions (planned)
 ├── src/
 │   ├── perception/        # lane detection, center line
 │   ├── control/           # wheel and speed controller
