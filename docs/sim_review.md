@@ -38,7 +38,7 @@ From the course FPV videos and the track image:
 **Tested by us.**
 
 - **Versions used:** simulator `SDSandbox v25.10.06`, Python package `gym-donkeycar 1.3.1`, Python 3.11 (virtual environment created with `uv`), `gymnasium 1.4.0`.
-- **Interface:** the environment is created with `gymnasium.make("donkey-<track>-v0")`. The action is `[steer, throttle]`. Each step returns the camera image (**120 x 160 x 3**) and an `info` dictionary.
+- **Interface:** the environment is created with `gymnasium.make("donkey-<track>-v0")`. The action is `[steer, throttle]`. Each step returns the camera image (**120 x 160 x 3**, height x width x channels) and an `info` dictionary.
 - **Built-in metrics in `info`:** `cte` (cross-track error, distance from the center line), `speed`, `pos`, `hit`, `lap_count`, `last_lap_time`. These match the project benchmark (laps and lane departures) directly.
 - **Setup notes:**
   - The Windows simulator is a downloaded executable that must be running (and on its menu screen) before the Python script connects on port 9091.
@@ -56,14 +56,23 @@ From the course FPV videos and the track image:
 
 **Observations:**
 - `waveshare`: the mat is small with sharp turns, so driving straight leaves the track within seconds (our first capture attempt ended at a wall). The white dashed line has low contrast on the light surface, while the orange boundaries stand out.
-- The image is low resolution (160 x 120); distant lines become thin and blurry.
+- The image is low resolution (120 x 160 x 3); distant lines become thin and blurry.
 - Most tracks have **light lines on dark surfaces**, the opposite of our real track.
 - The background above the horizon is cluttered (trees, walls); the perception code should ignore the upper part of the image.
 - Further tracks are available in the menu (`mini_monaco`, `roboracingleague_1`, `sparkfun_avc`, `warren`, `mountain_track`) and were not tested.
 
 ### 4.2 Gym-Duckietown
 
-**Not tested yet (TBD).** Based on the repository descriptions only: a Python and OpenGL simulator that started as a lane-following environment, with several ready-made maps. Source: https://github.com/duckietown/gym-duckietown. To verify: installation on Windows, camera view and resolution, line colors, ability to edit the map, and available metrics.
+**Not tested by us yet (TBD).** The points below come from the project's README (https://github.com/duckietown/gym-duckietown) and have not been verified by us.
+
+- **Type:** a simulator written in pure Python and OpenGL (Pyglet). It started as a lane-following simulator and now also supports city driving, obstacles and other cars.
+- **Observation:** a single camera image, **120 x 160 x 3** (height x width x channels, uint8), the same size as in Donkey Car.
+- **Actions:** two continuous numbers between -1 and 1: forward velocity and steering. A **positive steering value turns left**, the opposite of our convention (wheel 50% = straight, above 50% = right), so a conversion is needed.
+- **Maps:** YAML map files made of tiles (straight, curves, asphalt, grass, floor and others) plus objects. Ready-made environments include `Duckietown-small_loop-v0`, `straight_road`, `udem1`, `4way`, `zigzag_dists`, `loop_obstacles` and `loop_pedestrians`. Editing a map may allow a custom track.
+- **Extras:** domain randomization, camera distortion and differential-drive physics.
+- **Requirements (per README):** Python 3.6+, `gym`, NumPy, Pyglet, PyYAML, and PyTorch only for the included RL code. The instructions are written for older library versions, so installation on a modern setup may need an older Python in a separate environment (we plan to try Python 3.9).
+
+**To verify by testing:** installation on Windows, what the camera view and line colors really look like, available metrics (laps, lane error), and how easy it is to edit a map.
 
 ### 4.3 Self-built simple simulation
 
@@ -79,20 +88,20 @@ CARLA and the Udacity simulator were considered at the start but not evaluated, 
 
 | Criterion | Donkey Car | Duckietown | Self-built |
 |---|---|---|---|
-| FPV view | Yes (160x120) | TBD | Yes (generated) |
+| FPV view | Yes (120 x 160 x 3) | Yes (120 x 160 x 3, per docs) | Yes (generated) |
 | Visual similarity | Low to high (best: `waveshare`) | TBD | High (our own track) |
-| Steer and throttle control | Yes | TBD | Yes (we define it) |
+| Steer and throttle control | Yes | Yes (velocity and steering in [-1, 1], per docs) | Yes (we define it) |
 | Python integration | Yes (tested) | TBD | Yes |
 | Built-in metrics | Yes (cte, laps, lap time) | TBD | We implement them |
 | Windows setup effort | Medium (several steps, tested) | TBD | Low |
-| Custom tracks | Menu tracks; import possible (to verify) | TBD | Yes |
+| Custom tracks | Menu tracks; import possible (to verify) | Yes: YAML map files (per docs, to verify) | Yes |
 | Maintenance | Recent versions available | TBD | N/A |
 
 ## 6. Preliminary conclusion
 
 **Preliminary (not final).** Donkey Car works from Python and gives the camera image plus ready-made lap and cross-track-error metrics. Its `waveshare` track has the same lane structure as our real track (two solid boundaries and a dashed center line on a light surface), which makes it the best candidate so far; the other tracks we tried differ more (light lines on dark ground). Remaining steps before deciding:
 1. Test Duckietown (install and capture frames).
-2. Run a first lane-detection test on `waveshare` frames (is the dashed line detectable at 160 x 120?).
+2. Run a first lane-detection test on `waveshare` frames (is the dashed line detectable at 120 x 160 x 3?).
 3. Check whether a custom black-on-white track can be imported into Donkey Car.
 4. Decide between using an existing simulation and building the simple one.
 
