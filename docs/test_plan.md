@@ -1,0 +1,64 @@
+# Test Plan and Benchmark
+
+**Authors:** Nerya Azani, Sharah Green
+**Status:** Draft. Results marked **TBD** have not been measured yet.
+
+We test in four levels, from the cheapest to the most realistic. A new version moves to the next level only after it passes the previous one.
+
+## Level 1: Automatic tests
+
+Run `python -m unittest discover tests`. The tests draw simple tracks and check that:
+- on a straight lane the wheel is about 50%,
+- a lane to the right or left steers in the right direction,
+- a turn is driven slower than a straight,
+- when there is no track, the car stops.
+
+**Pass:** all tests are OK.
+
+## Level 2: Real videos
+
+Run `python src/process_video.py <video>` on the course videos.
+
+| Check | How | Pass |
+|---|---|---|
+| Lane found | Printed by the program | At least 95% of frames while the car is on the track |
+| Center line is correct | Look at 20 frames spread over the video | At least 19 of 20 are on the lane center |
+| Real time | "slowest 5%" printed by the program | Below 40 ms (25 frames per second) |
+| CSV | Compare rows with frames | One row per frame |
+
+First results (measured on one computer; "lane found" includes the frames where the last answer was held):
+
+| Video | Frames | Lane found | Note |
+|---|---|---|---|
+| 4.mp4 | 818 | 90% | The car is picked up by hand at the end |
+| 6.mp4 | 595 | 96% | Lost when the dashed line leaves the picture |
+| 7.mp4 | 899 | 100% | Not used for tuning |
+| 8.mp4 | 1455 | 100% | Not used for tuning |
+
+## Level 3: Simulation (Donkey Car, `waveshare`)
+
+Run 10 times for 1 minute, with no human control. Record for each run: laps, lap time, number of lane departures, and average distance from the lane center (`cte`).
+
+**Pass:** at least one full lap in under 1 minute without leaving the lane, in 9 of 10 runs. **Results: TBD.**
+
+## Level 4: Real car
+
+1. Hold the car in the air: check that the wheels turn the right way and that it stops when the camera is covered.
+2. Drive slowly, with someone ready to stop the car.
+3. Timed 1-minute runs. Raise the speed only after 3 clean runs in a row.
+
+Save for every race: original video, overlay video and CSV.
+
+**Pass:** one full lap in under 1 minute without leaving the lane. **Results: TBD.**
+
+## Tuning ("training")
+
+The method uses classical computer vision, so there is no neural network to train. Instead we tune a few numbers in `src/control/controller.py`:
+
+| Number | If it is too high | If it is too low |
+|---|---|---|
+| `LOOK_AHEAD` | Cuts corners | Zigzags |
+| `FULL_TURN` | Turns too little | Turns too much |
+| `MAX_SPEED` | Leaves the lane | Fewer laps |
+
+Change **one number at a time**, run the benchmark again, and keep the change only if there are more laps without more lane departures. Keep some videos out of the tuning and use them only for checking.

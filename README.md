@@ -32,14 +32,12 @@ Given a live video feed from an FPV RC car, design a real-time control loop that
 - Any human control during a race.
 - Obstacle avoidance and multi-car racing (unless added later as an extension).
 
-## 3. Planned Approach
+## 3. Approach
 
-1. **Perception:** classical computer vision (OpenCV): crop the lower part of the frame, threshold by color/edges, find the left and right lane boundaries (the track may have no painted center line), and compute the center line as their midpoint.
-2. **Control:** a steering controller (proportional / PID) on the offset between the lane center and the image center, mapped to a 0-100% wheel value. Speed is reduced in sharp turns.
-3. **Same pipeline everywhere:** the identical perception and control code runs on simulation video, recorded real video, and the live car.
-4. **Simulation:** to be selected after a short technical review (see To-Do step 3).
-
-> This approach is a starting plan and may change after the technical review and first experiments.
+1. **Perception (real track, black lines on white):** find the black marks on the white paper and convert them to positions on the floor. Short marks are the dashed center line, long marks are the solid borders. Starting from the dash closest to the car, hop from dash to dash: this chain is the lane center. If no dashes are visible, use a solid border moved half a lane width sideways.
+2. **Control:** aim at a point on the lane center a short distance ahead. The angle to that point sets the wheel (0-100%, 50 = straight). Speed is reduced in turns, and drops to zero when the lane is lost.
+3. **Same control code everywhere:** the goal is to use one controller for recorded video, the simulation and the live car.
+4. **Simulation:** Donkey Car simulator with the `waveshare` track (see `docs/sim_review.md`).
 
 ## 4. Output Formats
 
@@ -48,43 +46,69 @@ Every race produces:
 - the overlay video,
 - a CSV file with the columns `time, frame, wheel, speed`, at the original video frame rate.
 
-## 5. Planned Repository Structure
+## 5. Repository Structure
 
 ```
 .
-├── README.md              # problem, scope, usage
+├── README.md
 ├── docs/
-│   ├── SRS.md             # Software Requirements Specification
-│   ├── sim_review.md      # technical review of simulations
-│   └── results.md         # framework results and conclusions (planned)
+│   ├── SRS.md                 # Software Requirements Specification
+│   ├── sim_review.md          # technical review of simulations
+│   └── test_plan.md           # testing strategy and benchmark
 ├── src/
-│   ├── perception/        # lane detection, center line
-│   ├── control/           # wheel and speed controller
-│   ├── overlay/           # drawing center line and controls
-│   ├── sim/               # simulation interface
-│   └── app/               # web app (smartphone friendly)
-├── data/                  # sample videos (small files only)
-├── recordings/            # race outputs (video, overlay, CSV)
+│   ├── process_video.py       # marks a video and writes the CSV
+│   ├── perception/
+│   │   ├── real_lane.py       # lane center on the real track
+│   │   └── lane_overlay.py    # first test on one simulator image
+│   └── control/
+│       └── controller.py      # wheel and speed
 ├── tests/
+│   └── test_lane.py           # automatic tests
+├── recordings/                # outputs (created when you run the code)
 └── requirements.txt
 ```
+
+Planned: `src/sim/` (driving in the simulation), `src/app/` (smartphone web app), `docs/results.md`.
 
 ## 6. Tech Stack
 
 - **Python 3**
 - OpenCV, NumPy (vision and video)
-- Flask or FastAPI (web app)
-- Simulation: to be decided
+- Flask or FastAPI (web app, planned)
+- Simulation: Donkey Car simulator (`waveshare` track)
 
 ## 7. Getting Started
 
-_To be completed once the code exists._
+You need Python 3.
 
 ```bash
-git clone <this-repo-url>
-cd <repo-folder>
-pip install -r requirements.txt
+git clone https://github.com/sarahgreen-dev/OOP-Ex4-amazing-race-rc-car.git
+cd OOP-Ex4-amazing-race-rc-car
+python -m pip install -r requirements.txt
 ```
+
+**Mark a video** (download an FPV video of the white track from the course folder first):
+
+```bash
+python src/process_video.py path/to/video.mp4
+```
+
+This creates `recordings/<name>_overlay.mp4` and `recordings/<name>.csv`.
+In the video, the yellow line is the lane center and the red dot is the point the car aims at.
+
+**Run the tests:**
+
+```bash
+python -m unittest discover tests
+```
+
+### Status
+
+| Part | Status |
+|---|---|
+| Lane center, wheel and speed on real video | Working (white track) |
+| Driving in the simulation | Not done yet |
+| Live car, web app | Not done yet |
 
 ## 8. License
 
