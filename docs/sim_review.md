@@ -13,7 +13,7 @@ The project needs an FPV (first-person view) simulation in which the same percep
 ## 2. What the real setup looks like
 
 From the course FPV videos and the track image:
-- The track is **dark lines on a light (white) surface**.
+- The track is **dark lines on a light surface**: a white or light pink surface with black marker lines, per the lecturer's latest change. The example images in the assignment PDF show an older dark mat. To be verified on the course FPV videos.
 - The lane has **two solid boundary lines** and a **dashed center line**; the car drives along the dashed line (current working assumption, see SRS section 2.5).
 - The camera is low and looks forward from the car (FPV).
 - The controls are **wheel** and **speed** (no reverse).

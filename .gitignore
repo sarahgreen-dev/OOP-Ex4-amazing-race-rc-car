@@ -13,3 +13,6 @@ ENV/
 
 # Large course videos
 data/*.mp4
+
+# Race outputs (large videos)
+recordings/

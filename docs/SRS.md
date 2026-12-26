@@ -71,6 +71,7 @@ FPV camera -> video stream -> [Perception] -> lane center
 - Must be demonstrable in a live demo in class.
 
 ### 2.5 Assumptions and open items
+- **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The example images in the assignment PDF show an older dark mat. To be verified on the course FPV videos.
 - **Track assumption (for now):** the car drives along the dashed center line, between two solid boundary lines. The lane center is computed from the two solid boundaries; the dashed line may be used as an extra cross-check.
 - Camera resolution, frame rate, and latency are **TBD** until the car arrives.
 - The method of sending commands to the car (protocol / hardware interface) is **TBD**.
