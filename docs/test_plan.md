@@ -31,9 +31,12 @@ First results (measured on one computer; "lane found" includes the frames where 
 | Video | Frames | Lane found | Note |
 |---|---|---|---|
 | 4.mp4 | 818 | 90% | The car is picked up by hand at the end |
+| 5.mp4 | 1501 | 97% | 19 of 20 checked frames are correct; one is wrong in a blurry frame at the edge of the track |
 | 6.mp4 | 595 | 96% | Lost when the dashed line leaves the picture |
 | 7.mp4 | 899 | 100% | Not used for tuning |
 | 8.mp4 | 1455 | 100% | Not used for tuning |
+
+Timing of 5.mp4 (two runs on the same computer): first run average 28.4 ms, slowest 5% above 44.0 ms; second run average 28.5 ms, slowest 5% above 40.7 ms. Neither run meets the 40 ms target for the slowest 5%.
 
 ## Level 3: Simulation (Donkey Car, `waveshare`)
 
