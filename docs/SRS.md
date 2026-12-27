@@ -33,7 +33,7 @@ The goal is to complete as many laps as possible in 1 minute without leaving the
 | Lap | One full circuit of the track |
 | KISS | Keep It Simple: usable by non-CS students |
 
-> The wheel scale follows the assignment's example (55% = slightly right of forward). The exact mapping to the car's hardware will be confirmed when the car is received.
+> The wheel scale follows the assignment's example (55% = slightly right of forward). The mapping to the car's hardware is in `src/car/car.py`: wheel 50% = byte 128 (straight), 0% = 128 - steer (left), 100% = 128 + steer (right), where steer is 64 by default. Any speed above 0 is sent as one fixed throttle value.
 
 ### 1.4 References
 - Assignment: Ex4, The Amazing Race (course I2SE).
@@ -71,10 +71,10 @@ FPV camera -> video stream -> [Perception] -> lane center
 - Must be demonstrable in a live demo in class.
 
 ### 2.5 Assumptions and open items
-- **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The course FPV videos we tested (4 to 8) show a white surface with black lines. A light pink surface was tested only by recoloring videos, not on a real pink track. The example images in the assignment PDF show an older dark mat, which the current code does not support.
+- **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The course FPV videos we tested (4 to 8) show a white surface with black lines. A light pink surface was tested by recoloring videos, and also on recordings from our own car on the real pink track. The example images in the assignment PDF show an older dark mat, which the current code does not support.
 - **Track assumption:** the car drives along the dashed center line, between two solid boundary lines. The dashed line is the main source for the lane center. A solid boundary is the backup when no dashes are found (see FR-2 to FR-4).
-- Camera resolution, frame rate, and latency are **TBD** until the car arrives.
-- The method of sending commands to the car (protocol / hardware interface) is **TBD**.
+- **Camera:** RTSP video over the car's WiFi, 20 fps by the car's manual. Each frame is resized to 848 pixels wide. Latency: not measured yet.
+- **Car commands:** UDP control packets over the car's WiFi, sent 20 times a second.
 - **Simulation:** the Donkey Car simulator with the `waveshare` track (see `sim_review.md`).
 
 ---
@@ -90,7 +90,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 | FR-1 | The system shall accept FPV video as input from a video file, a simulation, or a live stream. | M |
 | FR-2 | The system shall detect the lane markings in each frame and tell the dashed center line (short marks) from the solid boundaries (long marks). | M |
 | FR-3 | The system shall compute the lane center line for each frame by connecting the center dashes, starting from the dash closest to the car. | M |
-| FR-4 | The system shall handle frames where the dashes are missing: if a solid boundary is visible, estimate the center by moving it sideways by half a lane width (a fixed value), on the side that fits the previous frame; if nothing is found, keep the last valid estimate for up to 8 frames. After that the lane is reported as lost and the speed command drops to 0. | S |
+| FR-4 | The system shall handle frames where the dashes are missing: if a solid boundary is visible, estimate the center by moving it sideways by half a lane width (a fixed value), on the side that fits the previous frame; if nothing is found, keep the last valid estimate for up to 8 frames, and up to 36 frames on the real car (`src/car/car_lane.py`) so it can finish a sharp turn. After that the lane is reported as lost and the speed command drops to 0. | S |
 
 ### 3.2 Control
 
@@ -144,7 +144,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| NFR-1 | **Real time:** processing one frame (perception + control) shall be faster than the frame period of the camera. The target latency is **TBD** after measuring the camera. | M |
+| NFR-1 | **Real time:** processing one frame (perception + control) shall be faster than the frame period of the camera. Latency: not measured yet. | M |
 | NFR-2 | **Reliability:** the system shall not crash on a bad or missing frame. | M |
 | NFR-3 | **Usability (KISS):** a student without CS background shall be able to run a demo by following the README. | M |
 | NFR-4 | **Portability:** the system shall run on a standard laptop with Python 3 and `pip install -r requirements.txt`. | S |
@@ -155,8 +155,8 @@ Priority: **M** = must, **S** = should, **C** = could.
 
 ## 5. External Interfaces
 
-- **Video input:** video file, simulation frames, or camera stream (format TBD).
-- **Car command output:** wheel % and speed % sent to the RC car (interface TBD).
+- **Video input:** video file, simulation frames, or the car's camera (RTSP over the car's WiFi, frames resized to 848 pixels wide).
+- **Car command output:** wheel % and speed % sent to the RC car in UDP control packets, 20 times a second.
 - **Web app:** HTTP interface in a browser.
 - **Files out:** original video, overlay video, and CSV (see FR-14 to FR-16).
 

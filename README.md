@@ -34,7 +34,7 @@ Given a live video feed from an FPV RC car, design a real-time control loop that
 
 ## 3. Approach
 
-1. **Perception (real track, black lines on white):** find the black marks on the white paper and convert them to positions on the floor. Short marks are the dashed center line, long marks are the solid borders. Starting from the dash closest to the car, hop from dash to dash: this chain is the lane center. If no dashes are visible, use a solid border moved half a lane width sideways.
+1. **Perception (real track, black lines on white or pink):** find the black marks on the paper and convert them to positions on the floor. Short marks are the dashed center line, long marks are the solid borders. Starting from the dash closest to the car, hop from dash to dash: this chain is the lane center. If no dashes are visible, use a solid border moved half a lane width sideways. `src/car/car_lane.py` holds the settings for the pink track.
 2. **Control:** aim at a point on the lane center a short distance ahead. The angle to that point sets the wheel (0-100%, 50 = straight). Speed is reduced in turns, and drops to zero when the lane is lost.
 3. **Same control code everywhere:** the goal is to use one controller for recorded video, the simulation and the live car.
 4. **Simulation:** Donkey Car simulator with the `waveshare` track (see `docs/sim_review.md`).
@@ -65,12 +65,18 @@ Every race produces:
 │   ├── sim/
 │   │   ├── drive.py           # drives the simulator by itself
 │   │   └── sim_lane.py        # lane center on the simulator track
+│   ├── car/                   # the real car
+│   │   ├── drive_car.py       # start here
+│   │   ├── camera.py          # live video from the car
+│   │   ├── car_lane.py        # lane center on the pink track
+│   │   └── car.py             # sends wheel and speed to the car
 │   └── app/                   # smartphone web app
 │       ├── server.py          # start here
 │       ├── race.py            # one race: drive and record
 │       └── index.html         # the page
 ├── tests/
 │   ├── test_lane.py           # tests of lane detection and control
+│   ├── test_car.py            # tests of the car commands and the pink track
 │   └── test_app.py            # tests of the web app
 ├── recordings/                # outputs (created when you run the code)
 ├── requirements.txt
@@ -123,6 +129,19 @@ Open the printed address on a phone in the same Wi-Fi and press START. Press STO
 
 It prints the laps and the lane departures, and saves both videos and the CSV in `recordings/`.
 
+**Drive the real car** (pink track):
+
+1. Turn on the car and connect the computer to the car's WiFi. Only one device can be connected at a time.
+2. Run `python src/car/drive_car.py`. This is steering only: the wheels turn, but the car does not drive. Check that the video appears and the yellow line is on the lane center.
+3. Lift the wheels off the ground the first time, and run `python src/car/drive_car.py --go`. Now the car drives by itself.
+
+Press ESC or SPACE in the video window to stop the car and exit. Every run saves both videos and the CSV in `recordings/`.
+
+| Option | Meaning | Default | Limit |
+|---|---|---|---|
+| `--throttle` | driving power, 128 = stop. It is the same in turns and on straight parts | 138 | 170 |
+| `--steer` | how far the wheels turn | 64 | 127 |
+
 **Run the tests:**
 
 ```bash
@@ -136,7 +155,7 @@ python -m unittest discover tests
 | Lane center, wheel and speed on real video | Working (white track) |
 | Driving in the simulation | Working |
 | Web app | Working on recorded video |
-| Live car | Not done yet |
+| Live car | In progress: drives by itself on straight parts and gentle curves; no full lap yet |
 
 ## 8. License
 
