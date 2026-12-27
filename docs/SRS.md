@@ -2,7 +2,7 @@
 
 **Project:** The Amazing Race: Real-time Autonomous Control of RC Cars  
 **Authors:** Nerya Azani, Sharah Green  
-**Document version:** 0.1 (draft)
+**Document version:** 0.2
 
 ---
 
@@ -27,7 +27,7 @@ The goal is to complete as many laps as possible in 1 minute without leaving the
 | Term | Meaning |
 |---|---|
 | FPV | First-person view: video from a camera mounted on the car |
-| Lane center | The middle line between the left and right lane boundaries. It is computed by the system and does not need to be painted on the track |
+| Lane center | The middle line between the left and right lane boundaries. On our track it is painted as a dashed line, which the system follows when it is visible |
 | Wheel | Steering command in %, where 50% = straight, below 50% = left, above 50% = right |
 | Speed | Forward speed command in % (no reverse) |
 | Lap | One full circuit of the track |
@@ -44,7 +44,7 @@ The goal is to complete as many laps as possible in 1 minute without leaving the
 ## 2. Overall Description
 
 ### 2.1 Product perspective
-A standalone system: the camera video goes to a computer, the computer runs the control loop, and the commands go back to the car. The same perception and control code is used on simulation video, recorded real video, and the live car.
+A standalone system: the camera video goes to a computer, the computer runs the control loop, and the commands go back to the car. The same lane-following method and controller are used on simulation video, recorded real video, and the live car. Only the settings differ (camera, line colors, steering and speed values).
 
 ```
 FPV camera -> video stream -> [Perception] -> lane center
@@ -71,11 +71,11 @@ FPV camera -> video stream -> [Perception] -> lane center
 - Must be demonstrable in a live demo in class.
 
 ### 2.5 Assumptions and open items
-- **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The example images in the assignment PDF show an older dark mat. To be verified on the course FPV videos.
-- **Track assumption (for now):** the car drives along the dashed center line, between two solid boundary lines. The lane center is computed from the two solid boundaries; the dashed line may be used as an extra cross-check.
+- **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The course FPV videos we tested (4 to 8) show a white surface with black lines. A light pink surface was tested only by recoloring videos, not on a real pink track. The example images in the assignment PDF show an older dark mat, which the current code does not support.
+- **Track assumption:** the car drives along the dashed center line, between two solid boundary lines. The dashed line is the main source for the lane center. A solid boundary is the backup when no dashes are found (see FR-2 to FR-4).
 - Camera resolution, frame rate, and latency are **TBD** until the car arrives.
 - The method of sending commands to the car (protocol / hardware interface) is **TBD**.
-- The chosen simulation is **TBD** (see the technical review).
+- **Simulation:** the Donkey Car simulator with the `waveshare` track (see `sim_review.md`).
 
 ---
 
@@ -88,9 +88,9 @@ Priority: **M** = must, **S** = should, **C** = could.
 | ID | Requirement | Priority |
 |---|---|---|
 | FR-1 | The system shall accept FPV video as input from a video file, a simulation, or a live stream. | M |
-| FR-2 | The system shall detect the left and right lane boundaries in each frame, without relying on a painted center line. | M |
-| FR-3 | The system shall compute the lane center line for each frame as the midpoint between the left and right boundaries. | M |
-| FR-4 | The system shall handle frames where a boundary is temporarily missing: with one boundary visible, estimate the center from it and the last known lane width; with none visible, use the last valid estimate. | S |
+| FR-2 | The system shall detect the lane markings in each frame and tell the dashed center line (short marks) from the solid boundaries (long marks). | M |
+| FR-3 | The system shall compute the lane center line for each frame by connecting the center dashes, starting from the dash closest to the car. | M |
+| FR-4 | The system shall handle frames where the dashes are missing: if a solid boundary is visible, estimate the center by moving it sideways by half a lane width (a fixed value), on the side that fits the previous frame; if nothing is found, keep the last valid estimate for up to 8 frames. After that the lane is reported as lost and the speed command drops to 0. | S |
 
 ### 3.2 Control
 
@@ -187,3 +187,4 @@ Priority: **M** = must, **S** = should, **C** = could.
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | Dec 2026 | First draft |
+| 0.2 | 27 Dec 2026 | Simulation chosen; lane center requirements (FR-2 to FR-4) updated to match the code, which follows the dashed center line first |

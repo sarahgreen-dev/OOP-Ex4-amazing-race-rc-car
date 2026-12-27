@@ -1,7 +1,7 @@
 # Technical Review: Simulations for the RC Car Project
 
 **Authors:** Nerya Azani, Sharah Green  
-**Status:** Draft. Sections marked **TBD** have not been tested yet.  
+**Status:** Complete. The simulation was chosen and works with our code.  
 **Date:** December 2026
 
 ---
@@ -13,8 +13,8 @@ The project needs an FPV (first-person view) simulation in which the same percep
 ## 2. What the real setup looks like
 
 From the course FPV videos and the track image:
-- The track is **dark lines on a light surface**: a white or light pink surface with black marker lines, per the lecturer's latest change. The example images in the assignment PDF show an older dark mat. To be verified on the course FPV videos.
-- The lane has **two solid boundary lines** and a **dashed center line**; the car drives along the dashed line (current working assumption, see SRS section 2.5).
+- The track is **dark lines on a light surface**: a white or light pink surface with black marker lines, per the lecturer's latest change. The course FPV videos we tested show the white surface with black lines. The example images in the assignment PDF show an older dark mat.
+- The lane has **two solid boundary lines** and a **dashed center line**; the car drives along the dashed line (see SRS section 2.5).
 - The camera is low and looks forward from the car (FPV).
 - The controls are **wheel** and **speed** (no reverse).
 
@@ -81,7 +81,7 @@ From the course FPV videos and the track image:
 
 ### 4.3 Self-built simple simulation
 
-**Not built yet (TBD).** Idea: use an image of our own black-on-white track, model the car as a position and heading that change according to wheel and speed, and generate the FPV view with a perspective transform in OpenCV.
+**Not built.** The Donkey Car simulator was enough for our needs. The idea was to use an image of our own black-on-white track, model the car as a position and heading that change according to wheel and speed, and generate the FPV view with a perspective transform in OpenCV.
 - **Pros:** matches our real track, no large installation, identical control code.
 - **Cons:** less realistic view and physics; more work to build and validate.
 
@@ -114,9 +114,18 @@ We chose the **Donkey Car simulator with the `waveshare` track**. Reasons:
 1. **Gym-Duckietown:** works on Windows after three fixes, but it has a dark surface with light lines, no lap metrics, and one fragile package patch.
 2. **Self-built simple simulation:** matches our black-on-white track, but needs more work to build and validate.
 
-**Next checks:**
-1. Run lane detection on a sequence of `waveshare` frames (is the dashed line detectable at 120 x 160 x 3?).
-2. Check whether a custom black-on-white track can be imported into Donkey Car.
+**Checks after the decision:**
+
+| Check | Result |
+|---|---|
+| Can the lane be detected at 120 x 160 x 3? | **Yes.** In a 60-second run, the lane was found in every frame. The nearest white dashes are visible enough to follow; the orange lines are the backup. |
+| Can our code drive the car by itself? | **Yes.** `python src/sim/drive.py` completed 6 laps in 60 seconds with 0 lane departures. More runs are reported in `test_plan.md`. |
+| Can a custom black-on-white track be imported? | **Not checked.** It is not needed for now, because detection of black lines is tested on the real videos. |
+
+**Differences from the real car to remember:**
+- The `waveshare` track is an oval that we drive in one direction, so the car only turns left. Right turns are not tested in the simulation.
+- The simulated car cannot turn sharply: we measured a smallest turning radius of about 0.73 m. The steering and speed values are therefore separate from those of the real car and must be tuned again on it.
+- The line colors differ, so the simulation uses its own color settings (`src/sim/sim_lane.py`).
 
 ## 7. Open question
 

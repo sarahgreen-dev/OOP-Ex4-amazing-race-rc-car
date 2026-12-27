@@ -111,7 +111,9 @@ In the video, the yellow line is the lane center and the red dot is the point th
 python src/app/server.py path/to/video.mp4
 ```
 
-Open the printed address on a phone in the same Wi-Fi and press START. Every run saves the original video, the overlay video and the CSV in `recordings/`.
+Open the printed address on a phone in the same Wi-Fi and press START. Press STOP to end the run at any time. Every run saves the original video, the overlay video and the CSV in `recordings/`.
+
+<img src="docs/img/phone_app.png" alt="The web app on a phone during a run" width="280">
 
 **Drive in the simulator** (Donkey Car, `waveshare` track):
 
