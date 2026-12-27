@@ -1,6 +1,6 @@
 # Test Plan and Benchmark
 
-**Authors:** Nerya Azani, Sharah Green
+**Authors:** Nerya Azani, Sarah Green
 **Status:** Draft. Results marked **TBD** have not been measured yet.
 
 We test in four levels, from the cheapest to the most realistic. A new version moves to the next level only after it passes the previous one.

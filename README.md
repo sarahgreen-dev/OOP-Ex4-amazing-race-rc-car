@@ -1,6 +1,6 @@
 # The Amazing Race: Real-time Autonomous Control of RC Cars
 
-**Authors:** Nerya Azani, Sharah Green  
+**Authors:** Nerya Azani, Sarah Green  
 **Course:** I2SE, Ex4 (Ariel University)  
 **Version:** 0.1.0 (in development)
 

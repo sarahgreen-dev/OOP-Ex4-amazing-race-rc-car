@@ -1,6 +1,6 @@
 # Technical Review: Simulations for the RC Car Project
 
-**Authors:** Nerya Azani, Sharah Green  
+**Authors:** Nerya Azani, Sarah Green  
 **Status:** Complete. The simulation was chosen and works with our code.  
 **Date:** December 2026
 
