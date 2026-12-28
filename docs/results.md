@@ -12,7 +12,7 @@ The computer receives live video from the car and sends back two commands: wheel
 2. It picks a point on that line, a short distance ahead of the car.
 3. It steers toward that point. The harder it needs to turn, the lower the speed it asks for.
 
-The same control method runs on recorded videos, in the simulator and on the real car. On the real car the speed is still one fixed value.
+The same control method runs on recorded videos, in the simulator and on the real car. On the real car the motor power is one fixed value, with an option to add power in turns. A simple web page on the phone starts and stops a race and shows the live picture.
 
 ## Results
 
@@ -25,7 +25,7 @@ The same control method runs on recorded videos, in the simulator and on the rea
 | Real car, white track (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
 | Real car, pink track (27 Dec) | About 70 s of driving without help, then left the lane in a sharp turn | 1 lap in under 60 s | Not yet |
 
-The 34 seconds were measured from a phone video, so they can be off by about a second. The full test method is in [test_plan.md](test_plan.md).
+The 34 seconds were measured from a phone video, so they can be off by about a second. The lap was driven with `--track white --throttle 146 --steer 127`. The full test method is in [test_plan.md](test_plan.md).
 
 ## What was difficult
 
@@ -41,6 +41,8 @@ The 34 seconds were measured from a phone video, so they can be off by about a s
 | Lane lost | 12.6% | 6.9% |
 
 Part of this recording was made while we were holding the car, so some of the lost frames are correct.
+
+**Late video.** The picture reaches the computer a few tenths of a second late. By then the car has already turned a little, so the program corrected the same mistake twice and the car swung from side to side. On the white track the program now remembers its last commands and takes them into account (`src/car/car_controller.py`). Together with the full steering range, this gave us the first full lap.
 
 ## What does not work well yet
 

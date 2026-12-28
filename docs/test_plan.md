@@ -69,7 +69,14 @@ Results (run 1 on 26 Dec 2026, runs 2-10 on 28 Dec 2026):
 
 Save for every race: original video, overlay video and CSV.
 
-**Pass:** one full lap in under 1 minute without leaving the lane. **Results: TBD.**
+**Pass:** one full lap in under 1 minute without leaving the lane.
+
+Results:
+
+| Track | Date | Settings | Result | Passed |
+|---|---|---|---|---|
+| White | 27 Dec 2026 | `--track white --throttle 146 --steer 127` | Full lap in about 34 s, inside the lane (measured from a phone video) | Yes |
+| Pink | 27 Dec 2026 | `--throttle 138 --steer 64` | About 70 s without help, then left the lane in a sharp turn. Not driven again since the sharp-turn fix | Not yet |
 
 ## Tuning ("training")
 

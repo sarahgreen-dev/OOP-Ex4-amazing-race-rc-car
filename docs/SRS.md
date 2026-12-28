@@ -33,7 +33,7 @@ The goal is to complete as many laps as possible in 1 minute without leaving the
 | Lap | One full circuit of the track |
 | KISS | Keep It Simple: usable by non-CS students |
 
-> The wheel scale follows the assignment's example (55% = slightly right of forward). The mapping to the car's hardware is in `src/car/car.py`: wheel 50% = byte 128 (straight), 0% = 128 - steer (left), 100% = 128 + steer (right), where steer is 64 by default. Any speed above 0 is sent as one fixed throttle value.
+> The wheel scale follows the assignment's example (55% = slightly right of forward). The mapping to the car's hardware is in `src/car/car.py`: wheel 50% = byte 128 (straight), 0% = 128 - steer (left), 100% = 128 + steer (right), where steer is 64 by default and `--steer` can change it, up to 127. Any speed above 0 is sent as one fixed throttle value, and `--boost` can add throttle in turns.
 
 ### 1.4 References
 - Assignment: Ex4, The Amazing Race (course I2SE).
