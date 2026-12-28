@@ -76,7 +76,7 @@ Results:
 | Track | Date | Settings | Result | Passed |
 |---|---|---|---|---|
 | White | 27 Dec 2026 | `--track white --throttle 146 --steer 127` | Full lap in about 34 s, inside the lane (measured from a phone video) | Yes |
-| White, class track | 28 Dec 2026, 20:23 | `--track white --throttle 146 --steer 127`, clockwise | 4 laps in 58 s (14.5, 13.8, 14.5, 14.9), lane never lost, center of the car inside the lane, side of the car over the inner line in laps 2 and 3. Measured from a video from above | Yes |
+| White, class track | 28 Dec 2026, 20:23 | `--track white --throttle 146 --steer 127`, clockwise | 4 laps in 58 s (14.5, 13.8, 14.5, 14.9), the car stayed on the track, but its side was over a border line for 1 to 3.5 s in each lap (least in lap 4). Measured from a video from above | Time: yes. Lane: not fully |
 | Pink | 27 Dec 2026 | `--throttle 138 --steer 64` | About 70 s without help, then left the lane in a sharp turn. Not driven again since the sharp-turn fix | Not yet |
 
 ## Tuning ("training")

@@ -23,7 +23,7 @@ The same control method runs on recorded videos, in the simulator and on the rea
 | Course video 5, 20 frames checked by eye | 19 correct | 19 | Yes |
 | Course video 5, slowest 5% of the frames | Above 40.7 ms (average 28.5 ms) | Below 40 ms | No, slightly over |
 | Real car, white track at home (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
-| Real car, class track, white (28 Dec, 20:23) | 4 laps in 58 s: 14.5, 13.8, 14.5 and 14.9 s. The lane was never lost | 1 lap in under 60 s | Yes |
+| Real car, class track, white (28 Dec, 20:23) | 4 laps in 58 s: 14.5, 13.8, 14.5 and 14.9 s. The side of the car went over a border for 1 to 3.5 s in each lap | 1 lap in under 60 s, inside the lane | Time: yes. Lane: not fully |
 | Real car, pink track (27 Dec) | About 70 s of driving without help, then left the lane in a sharp turn | 1 lap in under 60 s | Not yet |
 
 Recordings are in the [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing).
@@ -32,7 +32,7 @@ This is the path of the car in the 4 laps on the class track, measured from the 
 
 <img src="img/class_track_path.png" alt="The path of the car in four laps on the class track" width="330">
 
-The center of the car stayed inside the lane in all 4 laps. In laps 2 and 3 it drove very close to the inner line, and the side of the car went over it. The fourth lap was the cleanest. This run used `--track white --throttle 146 --steer 127`.
+The car never drove off the track, but it was not perfect: in every lap the side of the car was over a border line for a short time. We measured this from the video: about 2 seconds in lap 1, 3.5 seconds in lap 2, 1.5 seconds in lap 3 and 1 second in lap 4. In laps 2 and 3 the center of the car reached the line. This run used `--track white --throttle 146 --steer 127`.
 
 The 34 seconds of the first lap at home were measured from a phone video, so they can be off by about a second. That lap was also driven with `--track white --throttle 146 --steer 127`. The full test method is in [test_plan.md](test_plan.md).
 
@@ -64,7 +64,8 @@ Now the program calculates where the car is at this moment and aims from there. 
 ## What does not work well yet
 
 - Our car turns left less sharply than right, and the turns of the class track are close to its limit. It drives better clockwise. We did not complete a lap in the other direction.
-- We have one full minute without help. The runs before it, with older settings, had to be stopped or helped.
+- With this version we have one full minute without help. The runs before it, with older settings, had to be stopped or helped.
+- After this run we measured the camera again, by comparing a run with the video from above. The branch `smoother` has the new values. With them the car drives more smoothly: in two runs it drove a full minute without help (2 full laps and most of a third one). But it still touches the inner line in the sharpest turn, it was slower, and in two other runs it left the lane. So the main version is still the one that drove the 4 laps.
 - On the pink track the car was slow: we estimate a lap would take about 3.5 minutes at the speed we used.
 - We have not completed a lap on the pink track. The fix for sharp turns was checked on a recording from that track, but the car has not driven there again since.
 
