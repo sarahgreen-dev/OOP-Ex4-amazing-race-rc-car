@@ -10,7 +10,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from car.car import STOP, Car, build_packet
-from car.car_lane import CarLaneDetector
+from car.car_controller import CarController
+from car.car_lane import CarLaneDetector, WhiteCarLaneDetector
 
 
 class TestPacket(unittest.TestCase):
@@ -53,6 +54,13 @@ class TestPacket(unittest.TestCase):
             self.assertEqual(build_packet(0, 0, steer=asked)[9], left)
             self.assertEqual(build_packet(50, 0, steer=asked)[9], 128)
             self.assertEqual(build_packet(100, 0, steer=asked)[9], right)
+
+    def test_boost_only_in_turns(self):
+        def throttle(wheel, speed=50, base=148, boost=14):
+            return build_packet(wheel, speed, base, boost=boost)[10]
+        self.assertEqual([throttle(w) for w in (0, 25, 50, 75, 100)], [162, 155, 148, 155, 162])
+        self.assertEqual(throttle(100, speed=0), 128)           # stop is always stop
+        self.assertEqual(throttle(100, base=165, boost=50), 170)
 
     def test_checksum_with_chosen_values(self):
         for wheel in range(101):
@@ -137,15 +145,32 @@ class TestCar(unittest.TestCase):
         self.assertEqual(packets[-11], build_packet(70, 50))
 
 
+class TestCarController(unittest.TestCase):
+    def test_does_not_correct_twice(self):
+        """The same old picture again and again: the first correction is strong, then less."""
+        path = np.array([[0.4, 1.0], [0.7, 2.0]])           # the lane is on the right
+        controller = CarController()
+        wheels = [controller.update(path)[0] for _ in range(5)]
+        self.assertGreater(wheels[0], 80)
+        self.assertLess(wheels[4], wheels[0])
+
+    def test_straight_and_lost(self):
+        controller = CarController()
+        self.assertEqual(controller.update(np.array([[0.0, 1.0], [0.0, 2.0]]))[0], 50)
+        controller.update(np.array([[0.5, 1.0], [0.5, 2.0]]))
+        controller.update(None)
+        self.assertEqual(controller.sent, [])
+
+
 class TestCarLane(unittest.TestCase):
     H, W = 478, 848
 
-    def draw_pink_track(self):
-        """Pink paper with two borders and long dashes in the center."""
+    def draw_track(self, paper=(155, 130, 215)):
+        """Pink paper (or another BGR color) with two borders and long dashes in the center."""
         det = CarLaneDetector()
         det.h, det.w = self.H, self.W
         img = np.full((self.H, self.W, 3), 120, np.uint8)       # gray floor
-        img[int(self.H * 0.5):] = (155, 130, 215)               # pink paper (BGR)
+        img[int(self.H * 0.5):] = paper
 
         def line(x, z1, z2):
             corners = np.array([[x - 0.04, z1], [x - 0.04, z2], [x + 0.04, z2], [x + 0.04, z1]])
@@ -158,10 +183,20 @@ class TestCarLane(unittest.TestCase):
         return img
 
     def test_pink_track_is_found(self):
-        path, source = CarLaneDetector().detect(self.draw_pink_track())
+        path, source = CarLaneDetector().detect(self.draw_track())
         self.assertEqual(source, "dashes")
         self.assertEqual(len(path), 3)                          # all the dashes, also the long ones
         self.assertLess(np.abs(path[:, 0]).max(), 0.1)          # the line is in the center
+
+    def test_white_track_is_found(self):
+        white = self.draw_track((215, 215, 215))
+        path, source = WhiteCarLaneDetector().detect(white)
+        self.assertEqual((source, len(path)), ("dashes", 3))
+        self.assertLess(np.abs(path[:, 0]).max(), 0.1)
+
+    def test_white_mode_stops_on_dark_floor(self):
+        floor = np.full((self.H, self.W, 3), 70, np.uint8)
+        self.assertEqual(WhiteCarLaneDetector().detect(floor), (None, "lost"))
 
     def test_empty_gray_floor_is_lost(self):
         floor = np.full((self.H, self.W, 3), 120, np.uint8)
