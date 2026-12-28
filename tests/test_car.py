@@ -150,9 +150,15 @@ class TestCarController(unittest.TestCase):
         """The same old picture again and again: the first correction is strong, then less."""
         path = np.array([[0.4, 1.0], [0.7, 2.0]])           # the lane is on the right
         controller = CarController()
-        wheels = [controller.update(path)[0] for _ in range(5)]
-        self.assertGreater(wheels[0], 80)
-        self.assertLess(wheels[4], wheels[0])
+        for pictures in (25, 10):                           # per second
+            controller, now = CarController(), [0.0]
+            controller.clock = lambda: now[0]
+            wheels = []
+            for _ in range(pictures // 5 + 1):
+                wheels.append(controller.update(path)[0])
+                now[0] += 1 / pictures
+            self.assertGreater(wheels[0], 80)
+            self.assertLess(wheels[-1], wheels[0])
 
     def test_straight_and_lost(self):
         controller = CarController()
@@ -193,6 +199,12 @@ class TestCarLane(unittest.TestCase):
         path, source = WhiteCarLaneDetector().detect(white)
         self.assertEqual((source, len(path)), ("dashes", 3))
         self.assertLess(np.abs(path[:, 0]).max(), 0.1)
+
+    def test_gray_seam_between_pages_is_not_a_line(self):
+        page = np.full((self.H, self.W, 3), 215, np.uint8)
+        for x in (300, 420, 540):       # pieces of a gray seam, as long as dashes
+            cv2.line(page, (x, 330 + (x - 300) // 3), (x + 80, 356 + (x - 300) // 3), (110, 105, 105), 9)
+        self.assertIsNone(WhiteCarLaneDetector().detect(page)[0])
 
     def test_white_mode_stops_on_dark_floor(self):
         floor = np.full((self.H, self.W, 3), 70, np.uint8)

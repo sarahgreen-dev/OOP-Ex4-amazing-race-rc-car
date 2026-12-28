@@ -4,7 +4,9 @@ The picture we see is a few tenths of a second old. The car already turned a
 little since then, because of the last commands. The normal controller does not
 know that, corrects the same error twice, and the car swings from side to side.
 Here we remember the last commands and subtract the turn they already caused.
+Everything is measured in seconds, so it also works when fewer pictures arrive.
 """
+import time
 
 from control.controller import Controller
 
@@ -14,22 +16,28 @@ class CarController(Controller):
     LOOK_AHEAD = 1.6
     FULL_TURN = 25
     SMOOTH = 1.0
-    MEMORY = 8              # how many commands are not in the picture yet
-    TURN_STEP = 3.0         # degrees the car turns in one picture with full steering
+    DELAY = 0.36            # seconds: how old the picture is
+    TURN_RATE = 67          # degrees the car turns in one second with full steering
 
     def __init__(self):
         super().__init__()
-        self.sent = []      # the last commands, -1 = full left, 1 = full right
+        self.clock = time.perf_counter
+        self.sent = []      # (time, turn) of the last commands, -1 = full left, 1 = full right
 
     def correct(self, angle):
-        return angle - self.TURN_STEP * sum(self.sent)
+        """Subtract the turn of every command that was active during the delay."""
+        now = self.clock()
+        ends = [when for when, _ in self.sent[1:]] + [now]
+        turned = sum(turn * max(0, end - max(when, now - self.DELAY))
+                     for (when, turn), end in zip(self.sent, ends))
+        return angle - self.TURN_RATE * turned
 
     def update(self, path):
         wheel, speed = super().update(path)
         if path is None:
             self.sent = []
         else:
-            self.sent = (self.sent + [(self.wheel - 50) / 50])[-self.MEMORY:]
+            self.sent = self.sent[-60:] + [(self.clock(), (self.wheel - 50) / 50)]
         return wheel, speed
 
 

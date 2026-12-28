@@ -32,6 +32,7 @@ class LaneDetector:
     MIN_AREA = 12           # smaller marks (in pixels) are noise
     MAX_BEND = 60           # maximum turn (degrees) between two hops
     MIN_PAPER = 0.4         # less white than this = the car is not on the track
+    BORDER_GAP = 0.6        # a border must give a center this close to the last one
     HOLD_FRAMES = 8         # how long to keep the last answer
 
     def __init__(self):
@@ -144,11 +145,15 @@ class LaneDetector:
                     best, best_score = chain, score
         return best
 
+    def may_be_center(self, center):
+        """Another detector can refuse a wrong center here."""
+        return True
+
     # ---- step 5: only a solid border is visible -----------------------------
     def from_border(self, solids):
         if self.path is None or not solids:
             return None
-        best, best_gap = None, 0.6
+        best, best_gap = None, self.BORDER_GAP
         for pts in solids:
             pts = pts[np.linalg.norm(pts, axis=1) < 3]
             if len(pts) < 50:
@@ -168,7 +173,7 @@ class LaneDetector:
             for side in (1, -1):
                 center = line + side * normal
                 center = center[center[:, 1] > 0.4]
-                if len(center) < 3:
+                if len(center) < 3 or not self.may_be_center(center):
                     continue
                 gap = self.distance_to_last(center)
                 if gap < best_gap:

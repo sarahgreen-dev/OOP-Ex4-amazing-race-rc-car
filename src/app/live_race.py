@@ -4,6 +4,8 @@ The same page and buttons as with a recorded video. Here the pictures come from
 the car's camera and the commands go to the car.
 """
 import csv
+import queue
+import threading
 import time
 
 import cv2
@@ -17,6 +19,31 @@ from process_video import draw
 
 PHONE_SILENCE = 2.0         # seconds without the phone = stop the car
 CONNECT_TIME = 10           # seconds to wait for the first picture
+
+
+class Recorder:
+    """Save the videos in the background, so that the driving does not wait for the disk."""
+
+    def __init__(self, names, fps, size):
+        code = cv2.VideoWriter_fourcc(*"mp4v")
+        self.videos = [cv2.VideoWriter(name, code, fps, size) for name in names]
+        self.waiting = queue.Queue(maxsize=60)
+        self.thread = threading.Thread(target=self.run)
+        self.thread.start()
+
+    def add(self, *frames):
+        self.waiting.put(frames)
+
+    def run(self):
+        while (frames := self.waiting.get()) is not None:
+            for video, frame in zip(self.videos, frames):
+                video.write(frame)
+
+    def close(self):
+        self.waiting.put(None)
+        self.thread.join()
+        for video in self.videos:
+            video.release()
 
 
 class LiveRace(Race):
@@ -39,7 +66,7 @@ class LiveRace(Race):
         self.folder.mkdir(exist_ok=True)
         name = time.strftime("race_%Y-%m-%d_%H-%M-%S")
         detector, controller = TRACKS[self.track](), CONTROLLERS[self.track]()
-        videos, n, last = [], 0, self.camera.read()[1]
+        recorder, n, last = None, 0, self.camera.read()[1]
         opened, begin = time.perf_counter(), None
         try:
             with open(self.folder / f"{name}.csv", "w", newline="") as f:
@@ -75,19 +102,18 @@ class LiveRace(Race):
                     if not self.stop_now.is_set():
                         car.send(wheel, speed)
                     marked = draw(frame, detector, controller, path, source, wheel, speed)
-                    if not videos:
-                        size = (frame.shape[1], frame.shape[0])
-                        videos = [cv2.VideoWriter(str(self.folder / f"{name}_{kind}.mp4"),
-                                                  cv2.VideoWriter_fourcc(*"mp4v"), self.camera.fps, size)
-                                  for kind in ("original", "overlay")]
+                    if recorder is None:
+                        names = [str(self.folder / f"{name}_{kind}.mp4") for kind in ("original", "overlay")]
+                        recorder = Recorder(names, self.camera.fps, (frame.shape[1], frame.shape[0]))
                         self.info["saved"] = name
-                    videos[0].write(frame)
-                    videos[1].write(marked)
+                    recorder.add(frame, marked)
                     table.writerow([f"{now - begin:.3f}", n, wheel, speed])
                     self.jpeg = cv2.imencode(".jpg", marked, [cv2.IMWRITE_JPEG_QUALITY, 75])[1].tobytes()
                     n += 1
                     self.info.update(wheel=wheel, speed=speed, time=now - begin, lane=source != "lost")
         finally:
             car.send(50, 0)                 # stop first, then close the files
-            for video in videos:
-                video.release()
+            if recorder:
+                recorder.close()
+                seconds = time.perf_counter() - begin
+                print(f"{n / seconds:.0f} pictures per second (good: 18 or more)")

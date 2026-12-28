@@ -47,23 +47,82 @@ class CarLaneDetector(LaneDetector):
 
     def from_border(self, solids):
         lane = super().from_border(solids)
-        if lane is None:
-            return None
+        return lane if lane is not None and self.paper_under(lane) >= 0.5 else None
+
+    def paper_under(self, lane):
+        """How much of the lane is on the paper and not on the floor, 0 to 1."""
         x, y = self.to_image(lane).astype(int).T
         seen = (x >= 0) & (x < self.w) & (y >= 0) & (y < self.h)
-        if seen.any() and self.paper[y[seen], x[seen]].mean() < 0.5:
-            return None                         # this is the floor, not our lane
-        return lane
+        return self.paper[y[seen], x[seen]].mean() if seen.any() else 1.0
 
 
 class WhiteCarLaneDetector(CarLaneDetector):
     """Only white paper with black lines. Also works in darker light."""
     MIN_PAPER = 0.3
+    DARK = 0.36                 # really black, because the seams between the pages are gray
+    MIN_WIDTH = 0.02            # the seams are thinner than our lines
+    MAX_LONG_JUMP = 1.5         # see from_dashes
+    WIDTH_RANGE = 2.0           # farther than this the width is not accurate
 
     def on_track(self, frame):
-        _, color, light = cv2.split(cv2.cvtColor(frame, cv2.COLOR_BGR2HSV))
-        self.paper = ((light > 110) & (color < 90)).astype(np.uint8)
+        small = cv2.resize(frame, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_NEAREST)
+        _, color, light = cv2.split(cv2.cvtColor(small, cv2.COLOR_BGR2HSV))
+        white = ((light > 110) & (color < 80)).astype(np.uint8)
+        white[:int(len(white) * self.ROI_TOP)] = 0
+        # only the biggest white area is our paper, the others are light on the floor
+        whole = cv2.morphologyEx(white, cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8))
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(whole)
+        biggest = 1 + stats[1:, cv2.CC_STAT_AREA].argmax() if n > 1 else 0
+        paper = white & (labels == biggest)
+        self.paper = cv2.resize(paper, (self.w, self.h), interpolation=cv2.INTER_NEAREST)
         return self.paper[int(self.h * 0.62):].mean() > self.MIN_PAPER
+
+    def split_marks(self, mask, top):
+        """Remove the seams between the pages first, then remember where the borders are."""
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+        keep = np.zeros(n, np.uint8)
+        for i in range(1, n):
+            x, y, bw, bh, area = stats[i]
+            if area >= self.MIN_AREA:
+                ys, xs = np.nonzero(labels[y:y + bh, x:x + bw] == i)
+                keep[i] = not self.is_seam(xs + x, ys + y + top)
+        dashes, solids = super().split_marks(keep[labels], top)
+        self.borders = np.zeros((self.h, self.w), np.uint8)
+        for border in solids:
+            x, y = self.to_image(border).round().astype(int).T
+            self.borders[y.clip(0, self.h - 1), x.clip(0, self.w - 1)] = 1
+        return dashes, solids
+
+    def from_dashes(self, dashes):
+        """Even a long chain is wrong if it is suddenly on the other side of the car."""
+        lane = super().from_dashes(dashes)
+        if lane is not None and self.distance_to_last(lane) > self.MAX_LONG_JUMP:
+            return None
+        return lane
+
+    def may_be_center(self, center):
+        """The floor is outside the outer border, so the lane is on its other side."""
+        return self.paper_under(center) > 0.7
+
+    def is_seam(self, x, y):
+        pts = self.to_floor(x, y)
+        if np.linalg.norm(pts.mean(axis=0)) > self.WIDTH_RANGE:
+            return False
+        # size of every pixel on the floor: far pixels cover more
+        below = np.maximum(y - self.HORIZON * self.h, 1)
+        area = (self.CAM_HEIGHT ** 2 * self.FOCAL * self.w / below ** 3).sum()
+        return area / np.linalg.norm(np.ptp(pts, axis=0)) < self.MIN_WIDTH
+
+    def hop(self, dashes, start, direction):
+        """The lane center never crosses a border, so cut the chain there."""
+        chain = super().hop(dashes, start, direction)
+        for i in range(1, len(chain)):
+            steps = np.linspace(chain[i - 1], chain[i], 40)
+            x, y = self.to_image(steps).round().astype(int).T
+            seen = (x >= 0) & (x < self.w) & (y >= 0) & (y < self.h)
+            if self.borders[y[seen], x[seen]].any():
+                return chain[:i]
+        return chain
 
 
 # "auto" finds the paper by itself (pink or white) and uses the normal controller
