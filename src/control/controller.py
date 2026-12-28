@@ -16,6 +16,9 @@ class Controller:
         self.wheel, self.speed = 50.0, 0.0
         self.target = None
 
+    def look(self, frame):
+        """The real car measures its speed here. See car/car_controller.py."""
+
     def correct(self, angle):
         """Another car can change the angle here. See car/car_controller.py."""
         return angle

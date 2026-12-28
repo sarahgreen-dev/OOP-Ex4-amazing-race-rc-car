@@ -154,15 +154,26 @@ class TestCarController(unittest.TestCase):
             controller, now = CarController(), [0.0]
             controller.clock = lambda: now[0]
             wheels = []
-            for _ in range(pictures // 5 + 1):
+            for _ in range(pictures // 2 + 1):
                 wheels.append(controller.update(path)[0])
                 now[0] += 1 / pictures
-            self.assertGreater(wheels[0], 80)
-            self.assertLess(wheels[-1], wheels[0])
+            self.assertGreater(max(wheels), 70)
+            self.assertLess(wheels[-1], max(wheels) - 5)
+
+    def test_learns_the_real_speed(self):
+        for speed in (1.0, 2.0):
+            controller, now = CarController(), [0.0]
+            controller.clock = lambda: now[0]
+            for _ in range(100):
+                controller.sent = controller.sent[-60:] + [(now[0], 1.0)]
+                controller.learn(controller.TURN * speed * (1 + controller.SIDE_PULL))
+                now[0] += 0.04
+            self.assertAlmostEqual(controller.speed_now, speed, delta=0.1)
 
     def test_straight_and_lost(self):
         controller = CarController()
-        self.assertEqual(controller.update(np.array([[0.0, 1.0], [0.0, 2.0]]))[0], 50)
+        wheel = controller.update(np.array([[0.0, 1.0], [0.0, 2.0]]))[0]
+        self.assertTrue(44 <= wheel < 50)       # a little to the left: the car pulls right
         controller.update(np.array([[0.5, 1.0], [0.5, 2.0]]))
         controller.update(None)
         self.assertEqual(controller.sent, [])

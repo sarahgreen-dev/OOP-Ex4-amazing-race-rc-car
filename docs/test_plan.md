@@ -76,6 +76,7 @@ Results:
 | Track | Date | Settings | Result | Passed |
 |---|---|---|---|---|
 | White | 27 Dec 2026 | `--track white --throttle 146 --steer 127` | Full lap in about 34 s, inside the lane (measured from a phone video) | Yes |
+| White, class track | 28 Dec 2026, 20:23 | `--track white --throttle 146 --steer 127`, clockwise | 4 laps in 58 s (14.5, 13.8, 14.5, 14.9), lane never lost, center of the car inside the lane, side of the car over the inner line in laps 2 and 3. Measured from a video from above | Yes |
 | Pink | 27 Dec 2026 | `--throttle 138 --steer 64` | About 70 s without help, then left the lane in a sharp turn. Not driven again since the sharp-turn fix | Not yet |
 
 ## Tuning ("training")
@@ -94,9 +95,23 @@ The numbers we use now:
 |---|---|---|---|---|
 | Recorded videos, and the car on the pink track | 1.4 | 50 | 70 / 35 | `src/control/controller.py` |
 | Simulator | 1.8 | 14 | 75 / 56 | `src/sim/drive.py` |
-| Car on the white track | 1.6 | 25 | not used, see below | `src/car/car_controller.py` |
+| Car on the white track | 1.7 | 14 | not used, see below | `src/car/car_controller.py` |
 
 On the real car the motor power is one fixed value, `--throttle`, so `MAX_SPEED` and `MIN_SPEED` only appear on the screen.
+
+On the white track `LOOK_AHEAD` is measured from where the car is now, and not from the late picture. The program also measures the speed of the car by itself.
+
+Tuning steps on the class track, 28 Dec 2026. After every run we measured the recording, changed the code, and tried it first in a small simulation of the same track:
+
+| Run | What happened | What we changed |
+|---|---|---|
+| 19:31 | Left the lane after about 5 s | Calculate where the car is now, because the picture is about 0.7 s late |
+| 19:40 | 2 laps, over the lines in some turns, then moved back by hand | Longer delay, smoother steering, correct the pull to the right |
+| 19:47 | Counterclockwise, left the lane | Remember the lane when only a short part is visible |
+| 19:54 | Left the lane in the first turn | Do not trust far points and sudden breaks in the line |
+| 20:05 | One lap in about 14 s, then left the lane | Gentle correction of small errors, lower motor power |
+| 20:14 | Motor power 144: too slow, drove onto the inner line | Measure the speed while driving, back to 146 |
+| 20:23 | **4 laps in 58 s** | |
 
 An example of one tuning step, before and after on the same recording, is in [results.md](results.md) under "Sharp turns".
 

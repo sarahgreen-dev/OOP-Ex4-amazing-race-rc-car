@@ -75,6 +75,7 @@ def drive(camera, car, go, table, base, videos, track="auto"):
         last = number
 
         path, source = detector.detect(frame)
+        controller.look(frame)
         wheel, speed = controller.update(path)
         if source == "lost" or not go:
             speed = 0                               # stop now, do not slow down slowly

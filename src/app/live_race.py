@@ -96,6 +96,7 @@ class LiveRace(Race):
                     begin = now if begin is None else begin
 
                     path, source = detector.detect(frame)
+                    controller.look(frame)
                     wheel, speed = controller.update(path)
                     if source == "lost":
                         speed = 0

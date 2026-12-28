@@ -2,7 +2,7 @@
 
 **Authors:** Nerya Azani, Sarah Green
 
-Our car drives by itself. It completed a full lap on a white track in about 34 seconds without leaving the lane, and 6 laps per minute in the simulator. On the pink track it has not completed a lap yet.
+Our car drives by itself. On the white class track it completed 4 laps in one minute, about 14.5 seconds for a lap. In the simulator it completes 6 laps per minute. On the pink track it has not completed a lap yet.
 
 ## What we built
 
@@ -22,12 +22,19 @@ The same control method runs on recorded videos, in the simulator and on the rea
 | Course video 5 (white track) | Lane found in 97% of the frames | 95% | Yes |
 | Course video 5, 20 frames checked by eye | 19 correct | 19 | Yes |
 | Course video 5, slowest 5% of the frames | Above 40.7 ms (average 28.5 ms) | Below 40 ms | No, slightly over |
-| Real car, white track (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
+| Real car, white track at home (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
+| Real car, class track, white (28 Dec, 20:23) | 4 laps in 58 s: 14.5, 13.8, 14.5 and 14.9 s. The lane was never lost | 1 lap in under 60 s | Yes |
 | Real car, pink track (27 Dec) | About 70 s of driving without help, then left the lane in a sharp turn | 1 lap in under 60 s | Not yet |
 
 Recordings are in the [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing).
 
-The 34 seconds were measured from a phone video, so they can be off by about a second. The lap was driven with `--track white --throttle 146 --steer 127`. The full test method is in [test_plan.md](test_plan.md).
+This is the path of the car in the 4 laps on the class track, measured from the video that we took from above (red, green, blue and orange are laps 1 to 4):
+
+<img src="img/class_track_path.png" alt="The path of the car in four laps on the class track" width="330">
+
+The center of the car stayed inside the lane in all 4 laps. In laps 2 and 3 it drove very close to the inner line, and the side of the car went over it. The fourth lap was the cleanest. This run used `--track white --throttle 146 --steer 127`.
+
+The 34 seconds of the first lap at home were measured from a phone video, so they can be off by about a second. That lap was also driven with `--track white --throttle 146 --steer 127`. The full test method is in [test_plan.md](test_plan.md).
 
 ## What was difficult
 
@@ -46,9 +53,19 @@ Part of this recording was made while we were holding the car, so some of the lo
 
 **Late video.** The picture reaches the computer a few tenths of a second late. By then the car has already turned a little, so the program corrected the same mistake twice and the car swung from side to side. On the white track the program now remembers its last commands and takes them into account (`src/car/car_controller.py`). Together with the full steering range, this gave us the first full lap.
 
+**The speed keeps changing.** On the class track the car left the lane again and again. We measured the recordings and found three reasons:
+
+- The delay is about 0.7 seconds, twice as long as we thought. In this time the car also moves forward, and the program did not count that.
+- The speed depends on the battery and on the motor power. In one run the car was twice as slow as in the run before it, so the program turned too early and drove onto the inner line.
+- Far away, a piece of the border sometimes looked like the next dash, and the car turned to the wrong side.
+
+Now the program calculates where the car is at this moment and aims from there. It measures the real speed while driving, from how fast the room turns in the picture. It trusts only the near part of the line, remembers what it saw a moment ago, and corrects small errors gently. After these changes the car drove the 4 laps. The steps are listed in [test_plan.md](test_plan.md).
+
 ## What does not work well yet
 
-- The car is rather slow. On the pink track we estimate a lap would take about 3.5 minutes at the speed we used.
+- Our car turns left less sharply than right, and the turns of the class track are close to its limit. It drives better clockwise. We did not complete a lap in the other direction.
+- We have one full minute without help. The runs before it, with older settings, had to be stopped or helped.
+- On the pink track the car was slow: we estimate a lap would take about 3.5 minutes at the speed we used.
 - We have not completed a lap on the pink track. The fix for sharp turns was checked on a recording from that track, but the car has not driven there again since.
 
 ## What we would do differently

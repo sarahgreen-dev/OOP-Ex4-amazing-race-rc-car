@@ -2,7 +2,7 @@
 
 **Project:** The Amazing Race: Real-time Autonomous Control of RC Cars  
 **Authors:** Nerya Azani, Sarah Green  
-**Document version:** 1.0
+**Document version:** 1.1
 
 ---
 
@@ -73,7 +73,7 @@ FPV camera -> video stream -> [Perception] -> lane center
 ### 2.5 Assumptions and open items
 - **Track surface:** dark lines on a light surface: a white or light pink surface with black marker lines, per the lecturer's latest change. The course FPV videos we tested (4 to 8) show a white surface with black lines. A light pink surface was tested by recoloring videos, and also on recordings from our own car on the real pink track. The example images in the assignment PDF show an older dark mat, which the current code does not support.
 - **Track assumption:** the car drives along the dashed center line, between two solid boundary lines. The dashed line is the main source for the lane center. A solid boundary is the backup when no dashes are found (see FR-2 to FR-4).
-- **Camera:** RTSP video over the car's WiFi, 20 fps by the car's manual. Each frame is resized to 848 pixels wide. Latency: not measured yet.
+- **Camera:** RTSP video over the car's WiFi, 20 fps by the car's manual. Each frame is resized to 848 pixels wide. Latency: about 0.7 seconds from a picture until the car turns, measured from recordings.
 - **Car commands:** UDP control packets over the car's WiFi, sent 20 times a second.
 - **Simulation:** the Donkey Car simulator with the `waveshare` track (see `sim_review.md`).
 
@@ -144,7 +144,7 @@ Priority: **M** = must, **S** = should, **C** = could.
 
 | ID | Requirement | Priority |
 |---|---|---|
-| NFR-1 | **Real time:** processing one frame (perception + control) shall be faster than the frame period of the camera. Latency: not measured yet. | M |
+| NFR-1 | **Real time:** processing one frame (perception + control) shall be faster than the frame period of the camera. Latency: about 0.7 seconds from a picture until the car turns, measured from recordings. | M |
 | NFR-2 | **Reliability:** the system shall not crash on a bad or missing frame. | M |
 | NFR-3 | **Usability (KISS):** a student without CS background shall be able to run a demo by following the README. | M |
 | NFR-4 | **Portability:** the system shall run on a standard laptop with Python 3 and `pip install -r requirements.txt`. | S |
@@ -189,3 +189,4 @@ Priority: **M** = must, **S** = should, **C** = could.
 | 0.1 | Dec 2026 | First draft |
 | 0.2 | 27 Dec 2026 | Simulation chosen; lane center requirements (FR-2 to FR-4) updated to match the code, which follows the dashed center line first |
 | 1.0 | 28 Dec 2026 | Camera, car commands and steering range updated to match the real car |
+| 1.1 | 28 Dec 2026 | Latency measured, steering uses the measured speed of the car |

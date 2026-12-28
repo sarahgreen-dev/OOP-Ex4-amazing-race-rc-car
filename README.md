@@ -2,13 +2,13 @@
 
 **Authors:** Nerya Azani, Sarah Green  
 **Course:** I2SE, Ex4 (Ariel University)  
-**Version:** 1.0.0
+**Version:** 1.1.0
 
 An end-to-end framework that drives a mini RC car **autonomously** from its FPV (first-person view) video feed. The computer does all the controlling: no human in the loop.
 
-<img src="docs/img/full_lap.gif" alt="The car drives a full lap by itself on the white track" width="260">
+<img src="docs/img/full_lap.gif" alt="The car drives four laps by itself on the class track" width="260">
 
-A full lap on the white track, with no human control. The video is 4 times faster than real life: the real lap took about 34 seconds.
+Four laps in one minute on the class track (white), with no human control. The video is about 6 times faster than real life: a real lap takes about 14.5 seconds. The full video, next to the view of the car's camera, is in the [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing).
 
 ---
 
@@ -35,7 +35,7 @@ cd OOP-Ex4-amazing-race-rc-car
 5. Go back to the window of the app, press Enter, and choose 1 for the white track or 2 for the pink track (no full lap on the pink track yet).
 6. The app opens in the browser. If it does not, open **http://localhost:8000** on the same computer. The link works only while the app is running.
 7. **First time: hold the car in the air.** Press START and check that the wheels turn, then press STOP and check that they stop.
-8. Put the car in the middle of the lane, on a straight part, and press START. It drives by itself for 1 minute. STOP stops it at any time.
+8. Put the car in the middle of the lane, on a long straight part, facing clockwise, and press START. Do not hold the car after START. It drives by itself for 1 minute. STOP stops it at any time.
 9. To finish, press STOP and only then close the window.
 
 Next time, start from step 3.
@@ -201,7 +201,7 @@ It prints the laps and the lane departures, and saves both videos and the CSV in
 2. Run `python src/car/drive_car.py`. This is steering only: the wheels turn, but the car does not drive. Check that the video appears and the yellow line is on the lane center.
 3. Lift the wheels off the ground the first time, and run `python src/car/drive_car.py --go`. Now the car drives by itself.
 
-On the white track, this command completed a lap in about 34 seconds:
+On the white track, this command completed 4 laps in one minute. Charge the car first and drive clockwise, because our car turns left less sharply:
 
 ```bash
 python src/car/drive_car.py --track white --go --throttle 146 --steer 127
@@ -224,7 +224,7 @@ Press STOP on the phone to stop the car.
 | `--throttle` | driving power, 128 = stop. In turns, `--boost` is added to it | 138 | 170 |
 | `--steer` | how far the wheels turn | 64 | 127 |
 | `--boost` | extra power in turns | 0 | |
-| `--track` | `auto` finds white or pink paper. `white` also uses the steering in `car_controller.py`, which corrects for the late video | auto | |
+| `--track` | `auto` finds white or pink paper. `white` also uses the steering in `car_controller.py`, which corrects for the late video and measures the speed of the car | auto | |
 
 **Run the tests:**
 
@@ -239,7 +239,7 @@ python -m unittest discover tests
 | Lane center, wheel and speed on real video | Working (white track) |
 | Driving in the simulation | Working |
 | Web app | Working: starts and stops the real car from the phone (white track), and also runs on a recorded video |
-| Live car | Working: a full lap by itself on the white track in about 34 seconds, no full lap on the pink track yet |
+| Live car | Working: 4 laps by itself in one minute on the white class track, no full lap on the pink track yet |
 
 ## 8. License
 
