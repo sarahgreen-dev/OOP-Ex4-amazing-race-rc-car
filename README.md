@@ -8,6 +8,58 @@ An end-to-end framework that drives a mini RC car **autonomously** from its FPV 
 
 ---
 
+## Quick Start: drive the car (Windows)
+
+**Once, with normal internet:**
+
+1. Install [Python 3](https://www.python.org/downloads/) (tick "Add python.exe to PATH") and [Git](https://git-scm.com/downloads).
+2. Open PowerShell and run:
+
+```bash
+git clone https://github.com/sarahgreen-dev/OOP-Ex4-amazing-race-rc-car.git
+cd OOP-Ex4-amazing-race-rc-car
+python -m pip install -r requirements.txt
+```
+
+**Every time you drive:**
+
+1. Turn on the car and wait for the blinking green light.
+2. Connect the computer to the car's WiFi. The password is the last 8 digits of the network name. Only one device can be connected to the car, so disconnect any phone from it.
+3. Double-click `start_app.bat` and press 1 for the white track or 2 for the pink track (no full lap on the pink track yet).
+4. The app opens in the browser. If it does not, open **http://localhost:8000** on the same computer. The link works only while `start_app.bat` is running.
+5. **First time: hold the car in the air.** Press START and check that the wheels turn, then press STOP and check that they stop.
+6. Put the car in the middle of the lane, on a straight part, and press START. It drives by itself for 1 minute. STOP stops it at any time.
+7. To finish, press STOP and only then close the black window.
+
+**Use it from your phone:** connect the phone to the computer with a USB cable and turn on USB tethering (on an iPhone: Personal Hotspot). Then open on the phone one of the addresses that the black window shows. If one does not open, try the next.
+
+**What you see in the app:**
+
+<img src="docs/img/phone_app.png" alt="The app on a phone during a run" width="240">
+
+| On the screen | Meaning |
+|---|---|
+| Yellow line | The lane center that the computer found |
+| Red dot | The point the car is driving to |
+| Wheel | 50% = straight, below 50% = left, above 50% = right |
+| Speed | The speed the program asks for, 0% = stop |
+| START / STOP | Start a 1-minute race / stop the car now |
+
+After every race, the original video, the video with the marks and a CSV file are saved in the `recordings` folder.
+
+**If something goes wrong:**
+
+| Problem | What to do |
+|---|---|
+| "Cannot see the car's camera" | Check that the computer is still on the car's WiFi, then turn the car off and on and connect again |
+| "No module named ..." | Go back to normal internet and run the `pip install` line again |
+| "Lane lost" and the car does not move | Put the car on the track, so that the camera sees the dashed line |
+| The app does not open on the phone | Allow Python in the Windows firewall message, or use the app on the computer |
+
+No car? See section 7 for running on a recorded video or in the simulator.
+
+---
+
 ## 1. Problem Statement
 
 Given a live video feed from an FPV RC car, design a real-time control loop that lets the car complete **as many racing laps as possible in 1 minute**, without leaving its lane.
@@ -124,8 +176,6 @@ python src/app/server.py path/to/video.mp4
 
 Open the printed address on a phone in the same Wi-Fi and press START. Press STOP to end the run at any time. Every run saves the original video, the overlay video and the CSV in `recordings/`.
 
-<img src="docs/img/phone_app.png" alt="The web app on a phone during a run" width="280">
-
 **Drive in the simulator** (Donkey Car, `waveshare` track):
 
 1. Download the simulator from the [gym-donkeycar releases page](https://github.com/tawnkramer/gym-donkeycar/releases) and start it. Stay on its menu screen.
@@ -136,7 +186,7 @@ It prints the laps and the lane departures, and saves both videos and the CSV in
 
 **Drive the real car:**
 
-1. Turn on the car and connect the computer to the car's WiFi. Only one device can be connected at a time.
+1. Turn on the car and connect the computer to its WiFi (see Quick Start).
 2. Run `python src/car/drive_car.py`. This is steering only: the wheels turn, but the car does not drive. Check that the video appears and the yellow line is on the lane center.
 3. Lift the wheels off the ground the first time, and run `python src/car/drive_car.py --go`. Now the car drives by itself.
 
@@ -148,7 +198,7 @@ python src/car/drive_car.py --track white --go --throttle 146 --steer 127
 
 Press ESC or SPACE in the video window to stop the car and exit. Every run saves both videos and the CSV in `recordings/`.
 
-**Drive the real car from the phone:** connect the computer to the car's WiFi, connect the phone to the computer with a USB cable and turn on USB tethering, then run the command below and open one of the printed addresses on the phone:
+**Drive the real car from the phone:** connect the computer to the car's WiFi (see Quick Start), connect the phone to the computer with a USB cable and turn on USB tethering (on an iPhone: Personal Hotspot). Then run the command below and try the printed addresses on the phone until one opens:
 
 ```bash
 python src/app/server.py --car --track white --throttle 146 --steer 127
