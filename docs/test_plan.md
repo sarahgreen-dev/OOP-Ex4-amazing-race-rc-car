@@ -42,7 +42,24 @@ Timing of 5.mp4 (two runs on the same computer): first run average 28.4 ms, slow
 
 Run 10 times for 1 minute, with no human control. Record for each run: laps, lap time, number of lane departures, and average distance from the lane center (`cte`).
 
-**Pass:** at least one full lap in under 1 minute without leaving the lane, in 9 of 10 runs. **Results: TBD.**
+**Pass:** at least one full lap in under 1 minute without leaving the lane, in 9 of 10 runs.
+
+Results (run 1 on 26 Dec 2026, runs 2-10 on 28 Dec 2026):
+
+| Run | Laps | Typical lap time | Lane departures | Average distance from center (% of the allowed distance) | Time per frame |
+|---|---|---|---|---|---|
+| 1 | 6 | 8.8 s | 0 | 9% | 21 ms |
+| 2 | 6 | 8.8 s | 0 | 9% | 14 ms |
+| 3 | 6 | 8.8 s | 0 | 9% | 17 ms |
+| 4 | 6 | 8.8 s | 0 | 9% | 25 ms |
+| 5 | 6 | 8.8 s | 0 | 9% | 15 ms |
+| 6 | 6 | 8.8 s | 0 | 9% | 17 ms |
+| 7 | 6 | 8.8 s | 0 | 9% | 16 ms |
+| 8 | 6 | 8.8 s | 0 | 9% | 14 ms |
+| 9 | 6 | 8.8 s | 0 | 9% | 14 ms |
+| 10 | 6 | 8.8 s | 0 | 9% | 15 ms |
+
+**Result: passed.** 10 of 10 runs had at least one full lap in under 1 minute without leaving the lane (at least 9 of 10 are needed).
 
 First run (26 Dec 2026, one 60-second run): 6 laps, about 8.8 s per lap, 0 lane departures, average distance from center 9% of the allowed distance, 21 ms per frame.
 
