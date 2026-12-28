@@ -25,6 +25,8 @@ The same control method runs on recorded videos, in the simulator and on the rea
 | Real car, white track (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
 | Real car, pink track (27 Dec) | About 70 s of driving without help, then left the lane in a sharp turn | 1 lap in under 60 s | Not yet |
 
+Recordings are in the [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing).
+
 The 34 seconds were measured from a phone video, so they can be off by about a second. The lap was driven with `--track white --throttle 146 --steer 127`. The full test method is in [test_plan.md](test_plan.md).
 
 ## What was difficult

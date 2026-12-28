@@ -2,7 +2,7 @@
 
 **Authors:** Nerya Azani, Sarah Green  
 **Course:** I2SE, Ex4 (Ariel University)  
-**Version:** 0.1.0 (in development)
+**Version:** 1.0.0
 
 An end-to-end framework that drives a mini RC car **autonomously** from its FPV (first-person view) video feed. The computer does all the controlling: no human in the loop.
 
@@ -45,6 +45,8 @@ Every race produces:
 - the original video,
 - the overlay video,
 - a CSV file with the columns `time, frame, wheel, speed`, at the original video frame rate.
+
+Example recordings (original, overlay and CSV): [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing)
 
 ## 5. Repository Structure
 
