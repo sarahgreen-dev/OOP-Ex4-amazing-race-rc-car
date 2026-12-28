@@ -182,9 +182,9 @@ class TestCarController(unittest.TestCase):
 class TestCarLane(unittest.TestCase):
     H, W = 478, 848
 
-    def draw_track(self, paper=(155, 130, 215)):
+    def draw_track(self, paper=(155, 130, 215), det=None):
         """Pink paper (or another BGR color) with two borders and long dashes in the center."""
-        det = CarLaneDetector()
+        det = det or CarLaneDetector()
         det.h, det.w = self.H, self.W
         img = np.full((self.H, self.W, 3), 120, np.uint8)       # gray floor
         img[int(self.H * 0.5):] = paper
@@ -206,7 +206,7 @@ class TestCarLane(unittest.TestCase):
         self.assertLess(np.abs(path[:, 0]).max(), 0.1)          # the line is in the center
 
     def test_white_track_is_found(self):
-        white = self.draw_track((215, 215, 215))
+        white = self.draw_track((215, 215, 215), WhiteCarLaneDetector())
         path, source = WhiteCarLaneDetector().detect(white)
         self.assertEqual((source, len(path)), ("dashes", 3))
         self.assertLess(np.abs(path[:, 0]).max(), 0.1)

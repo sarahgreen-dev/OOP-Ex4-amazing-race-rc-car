@@ -33,8 +33,8 @@ def trusted(path, far=3.0, max_turn=60, gap=0.3):
     return np.array(good) if len(good) > 1 else path[:2]
 
 
-def longer(path, length=4.0, piece=0.3, max_bend=11):
-    """Continue the lane after the last dash we see, with the same bend.
+def longer(path, length=4.0, piece=0.3, max_bend=11, trust=0.6):
+    """Continue the lane after the last dash we see, with a bit less bend.
 
     The car may already be close to the end of the part that we see.
     """
@@ -44,7 +44,7 @@ def longer(path, length=4.0, piece=0.3, max_bend=11):
     bend = 0.0
     if len(steps) > 1:                          # degrees for every piece
         bend = np.degrees(angles[-1] - angles[0]) / max(sizes[:-1].sum(), 0.3) * piece
-    bend = np.radians(np.clip(bend, -max_bend, max_bend))
+    bend = np.radians(np.clip(bend * trust, -max_bend, max_bend))
     points, angle = [path[-1]], angles[-1]
     for _ in range(int(max(0, length - sizes.sum()) / piece)):
         angle += bend
@@ -54,13 +54,13 @@ def longer(path, length=4.0, piece=0.3, max_bend=11):
 
 class CarController(Controller):
     """Tuned with a run on the class track (28 Dec), with full steering (--steer 127)."""
-    LOOK_AHEAD = 1.7        # from where the car is now, not from the picture
-    FULL_TURN = 14
+    LOOK_AHEAD = 1.1        # from where the car is now, not from the picture
+    FULL_TURN = 16
     SMOOTH = 0.7
     DELAY = 0.76            # seconds from a picture until the car reacts to it
-    TURN = 35               # degrees the car turns in one floor unit with full steering
+    TURN = 36               # degrees the car turns in one floor unit with full steering
     SPEED = 1.8             # first guess: floor units the car drives in one second
-    SPEEDS = 0.7, 2.6       # the slowest and the fastest speed that we believe
+    SPEEDS = 0.7, 2.8       # the slowest and the fastest speed that we believe
     CAMERA = 0.55           # focal length of the upper part of the picture / its width
     SAME_LANE = 0.5         # an old lane farther than this from the new one is wrong
     LONGEST = 5.0           # do not remember more than this

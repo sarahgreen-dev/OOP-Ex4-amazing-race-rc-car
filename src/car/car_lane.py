@@ -59,7 +59,13 @@ class CarLaneDetector(LaneDetector):
 class WhiteCarLaneDetector(CarLaneDetector):
     """Only white paper with black lines. Also works in darker light."""
     MIN_PAPER = 0.3
+    # the camera, measured by comparing a run with a video of it from above
+    HORIZON = 0.50
+    CAM_HEIGHT = 0.42
+    FOCAL = 0.50
     DARK = 0.36                 # really black, because the seams between the pages are gray
+    FAR_DARK = 0.5              # far dashes are thin, so in the picture they look gray
+    FAR = 2.1                   # from this distance we use FAR_DARK
     MIN_WIDTH = 0.02            # the seams are thinner than our lines
     MAX_LONG_JUMP = 1.5         # see from_dashes
     WIDTH_RANGE = 2.0           # farther than this the width is not accurate
@@ -76,6 +82,16 @@ class WhiteCarLaneDetector(CarLaneDetector):
         paper = white & (labels == biggest)
         self.paper = cv2.resize(paper, (self.w, self.h), interpolation=cv2.INTER_NEAREST)
         return self.paper[int(self.h * 0.62):].mean() > self.MIN_PAPER
+
+    def marks_mask(self, frame):
+        """Near the car only really black marks count. Far away, gray ones too."""
+        near, top = super().marks_mask(frame)
+        self.DARK, dark = self.FAR_DARK, self.DARK
+        far, _ = super().marks_mask(frame)
+        self.DARK = dark
+        row = int(self.to_image(np.array([[0, self.FAR]]))[0, 1]) - top
+        near[:row] = far[:row]
+        return near, top
 
     def split_marks(self, mask, top):
         """Remove the seams between the pages first, then remember where the borders are."""
