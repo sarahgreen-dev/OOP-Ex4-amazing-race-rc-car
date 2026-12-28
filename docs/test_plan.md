@@ -88,4 +88,16 @@ The method uses classical computer vision, so there is no neural network to trai
 | `FULL_TURN` | Turns too little | Turns too much |
 | `MAX_SPEED` | Leaves the lane | Fewer laps |
 
+The numbers we use now:
+
+| Where | `LOOK_AHEAD` | `FULL_TURN` | `MAX_SPEED` / `MIN_SPEED` | File |
+|---|---|---|---|---|
+| Recorded videos, and the car on the pink track | 1.4 | 50 | 70 / 35 | `src/control/controller.py` |
+| Simulator | 1.8 | 14 | 75 / 56 | `src/sim/drive.py` |
+| Car on the white track | 1.6 | 25 | not used, see below | `src/car/car_controller.py` |
+
+On the real car the motor power is one fixed value, `--throttle`, so `MAX_SPEED` and `MIN_SPEED` only appear on the screen.
+
+An example of one tuning step, before and after on the same recording, is in [results.md](results.md) under "Sharp turns".
+
 Change **one number at a time**, run the benchmark again, and keep the change only if there are more laps without more lane departures. Keep some videos out of the tuning and use them only for checking.

@@ -6,6 +6,10 @@
 
 An end-to-end framework that drives a mini RC car **autonomously** from its FPV (first-person view) video feed. The computer does all the controlling: no human in the loop.
 
+<img src="docs/img/full_lap.gif" alt="The car drives a full lap by itself on the white track" width="260">
+
+A full lap on the white track, with no human control. The video is 4 times faster than real life: the real lap took about 34 seconds.
+
 ---
 
 ## Quick Start: drive the car

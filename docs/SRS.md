@@ -2,7 +2,7 @@
 
 **Project:** The Amazing Race: Real-time Autonomous Control of RC Cars  
 **Authors:** Nerya Azani, Sarah Green  
-**Document version:** 0.2
+**Document version:** 1.0
 
 ---
 
@@ -188,3 +188,4 @@ Priority: **M** = must, **S** = should, **C** = could.
 |---|---|---|
 | 0.1 | Dec 2026 | First draft |
 | 0.2 | 27 Dec 2026 | Simulation chosen; lane center requirements (FR-2 to FR-4) updated to match the code, which follows the dashed center line first |
+| 1.0 | 28 Dec 2026 | Camera, car commands and steering range updated to match the real car |
