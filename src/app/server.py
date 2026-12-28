@@ -73,12 +73,15 @@ if __name__ == "__main__":
     parser.add_argument("--car", action="store_true", help="drive the real car")
     parser.add_argument("--throttle", type=int, default=138, help="motor power, at most 170")
     parser.add_argument("--steer", type=int, default=64, help="how far the wheels turn, at most 127")
+    parser.add_argument("--boost", type=int, default=0, help="extra motor power in turns")
+    parser.add_argument("--track", choices=["auto", "white"], default="auto",
+                        help="the track and its steering")
     args = parser.parse_args()
     if args.car == bool(args.video):
         parser.error("give a video file or --car")
     if args.car:
         from app.live_race import LiveRace
-        race = LiveRace(args.throttle, args.steer)
+        race = LiveRace(args.throttle, args.steer, track=args.track, boost=args.boost)
     elif Path(args.video).is_file():
         race = Race(args.video)
     else:

@@ -10,6 +10,7 @@ from test_lane import draw_track
 from app import live_race
 from app.live_race import LiveRace
 from app.server import create_app
+from car.car_controller import CONTROLLERS, CarController
 
 
 class FakeCamera:
@@ -24,7 +25,7 @@ class FakeCamera:
 
 
 class FakeCar:
-    def __init__(self, throttle, steer):
+    def __init__(self, throttle, steer, boost):
         self.sent, self.closed = [], False
         FakeCar.last = self
 
@@ -36,6 +37,14 @@ class FakeCar:
 
 
 class TestLiveRace(unittest.TestCase):
+    def test_white_track_uses_its_own_steering(self):
+        self.race.track = "white"
+        self.web.post("/start")
+        self.drive(1)
+        self.assertGreater(FakeCar.last.sent[-1][1], 0)
+        self.web.post("/stop")
+        self.assertEqual(CONTROLLERS["white"], CarController)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.camera = FakeCamera()

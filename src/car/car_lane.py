@@ -54,3 +54,17 @@ class CarLaneDetector(LaneDetector):
         if seen.any() and self.paper[y[seen], x[seen]].mean() < 0.5:
             return None                         # this is the floor, not our lane
         return lane
+
+
+class WhiteCarLaneDetector(CarLaneDetector):
+    """Only white paper with black lines. Also works in darker light."""
+    MIN_PAPER = 0.3
+
+    def on_track(self, frame):
+        _, color, light = cv2.split(cv2.cvtColor(frame, cv2.COLOR_BGR2HSV))
+        self.paper = ((light > 110) & (color < 90)).astype(np.uint8)
+        return self.paper[int(self.h * 0.62):].mean() > self.MIN_PAPER
+
+
+# "auto" finds the paper by itself (pink or white) and uses the normal controller
+TRACKS = {"auto": CarLaneDetector, "white": WhiteCarLaneDetector}

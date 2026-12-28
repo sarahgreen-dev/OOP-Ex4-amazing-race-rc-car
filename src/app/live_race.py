@@ -11,8 +11,8 @@ import cv2
 from app.race import RACE_SECONDS, Race
 from car.camera import Camera
 from car.car import STEER, THROTTLE_GO, Car
-from car.car_lane import CarLaneDetector
-from control.controller import Controller
+from car.car_controller import CONTROLLERS
+from car.car_lane import TRACKS
 from process_video import draw
 
 PHONE_SILENCE = 2.0         # seconds without the phone = stop the car
@@ -21,15 +21,15 @@ CONNECT_TIME = 10           # seconds to wait for the first picture
 
 class LiveRace(Race):
     def __init__(self, throttle=THROTTLE_GO, steer=STEER, folder="recordings",
-                 camera=None, make_car=Car):
+                 camera=None, make_car=Car, track="auto", boost=0):
         super().__init__(None, folder)
-        self.throttle, self.steer = throttle, steer
+        self.throttle, self.steer, self.boost, self.track = throttle, steer, boost, track
         self.camera = camera or Camera()
         self.make_car = make_car
         self.phone_seen = 0.0               # the server updates this on every request
 
     def drive(self):
-        car = self.make_car(throttle=self.throttle, steer=self.steer)
+        car = self.make_car(throttle=self.throttle, steer=self.steer, boost=self.boost)
         try:
             return self.race_loop(car)
         finally:                            # also after an error
@@ -38,7 +38,7 @@ class LiveRace(Race):
     def race_loop(self, car):
         self.folder.mkdir(exist_ok=True)
         name = time.strftime("race_%Y-%m-%d_%H-%M-%S")
-        detector, controller = CarLaneDetector(), Controller()
+        detector, controller = TRACKS[self.track](), CONTROLLERS[self.track]()
         videos, n, last = [], 0, self.camera.read()[1]
         opened, begin = time.perf_counter(), None
         try:
@@ -56,7 +56,7 @@ class LiveRace(Race):
                     if self.camera.lost:
                         car.send(50, 0)
                         self.info.update(speed=0, lane=False)
-                        detector, controller = CarLaneDetector(), Controller()
+                        detector, controller = TRACKS[self.track](), CONTROLLERS[self.track]()
                         if begin is None and now - opened > CONNECT_TIME:
                             return "Cannot see the car's camera. Check the battery and the car's WiFi"
                         time.sleep(0.02)

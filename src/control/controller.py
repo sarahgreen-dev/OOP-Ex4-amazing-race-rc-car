@@ -16,6 +16,10 @@ class Controller:
         self.wheel, self.speed = 50.0, 0.0
         self.target = None
 
+    def correct(self, angle):
+        """Another car can change the angle here. See car/car_controller.py."""
+        return angle
+
     def update(self, path):
         """path: floor points of the lane center, or None if the lane is lost."""
         if path is None:                    # lane lost: slow down to a stop
@@ -32,7 +36,7 @@ class Controller:
             i = far[0]
             t = (self.LOOK_AHEAD - dist[i - 1]) / (dist[i] - dist[i - 1])
             self.target = path[i - 1] + t * (path[i] - path[i - 1])
-        angle = np.degrees(np.arctan2(self.target[0], self.target[1]))
+        angle = self.correct(np.degrees(np.arctan2(self.target[0], self.target[1])))
         turn = float(np.clip(angle / self.FULL_TURN, -1, 1))
         speed = self.MAX_SPEED - (self.MAX_SPEED - self.MIN_SPEED) * abs(turn)
         self.wheel += self.SMOOTH * (50 + 50 * turn - self.wheel)

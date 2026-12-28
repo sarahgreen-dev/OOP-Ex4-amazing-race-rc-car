@@ -129,18 +129,32 @@ Open the printed address on a phone in the same Wi-Fi and press START. Press STO
 
 It prints the laps and the lane departures, and saves both videos and the CSV in `recordings/`.
 
-**Drive the real car** (pink track):
+**Drive the real car:**
 
 1. Turn on the car and connect the computer to the car's WiFi. Only one device can be connected at a time.
 2. Run `python src/car/drive_car.py`. This is steering only: the wheels turn, but the car does not drive. Check that the video appears and the yellow line is on the lane center.
 3. Lift the wheels off the ground the first time, and run `python src/car/drive_car.py --go`. Now the car drives by itself.
 
+On the white track, this command completed a lap in about 30 seconds:
+
+```bash
+python src/car/drive_car.py --track white --go --throttle 146 --steer 127
+```
+
+**Drive the real car from the phone:** connect the computer to the car's WiFi, connect the phone to the computer with a USB cable and turn on USB tethering, then run the command below and open one of the printed addresses on the phone:
+
+```bash
+python src/app/server.py --car --track white --throttle 146 --steer 127
+```
+
 Press ESC or SPACE in the video window to stop the car and exit. Every run saves both videos and the CSV in `recordings/`.
 
 | Option | Meaning | Default | Limit |
 |---|---|---|---|
-| `--throttle` | driving power, 128 = stop. It is the same in turns and on straight parts | 138 | 170 |
+| `--throttle` | driving power, 128 = stop. In turns, `--boost` is added to it | 138 | 170 |
 | `--steer` | how far the wheels turn | 64 | 127 |
+| `--boost` | extra power in turns | 0 | |
+| `--track` | `auto` finds white or pink paper. `white` also uses the steering in `car_controller.py`, which corrects for the late video | auto | |
 
 **Run the tests:**
 
@@ -155,7 +169,7 @@ python -m unittest discover tests
 | Lane center, wheel and speed on real video | Working (white track) |
 | Driving in the simulation | Working |
 | Web app | Working on recorded video |
-| Live car | In progress: drives by itself on straight parts and gentle curves; no full lap yet |
+| Live car | Working: a full lap by itself on the white track in about 30 seconds |
 
 ## 8. License
 

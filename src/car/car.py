@@ -19,14 +19,16 @@ SEND_EVERY = 0.05           # seconds, 20 times per second
 MAX_SILENCE = 0.3           # seconds without a new command = stop
 
 
-def build_packet(wheel, speed, throttle=THROTTLE_GO, steer=STEER):
+def build_packet(wheel, speed, throttle=THROTTLE_GO, steer=STEER, boost=0):
     """wheel: 0 = left, 50 = straight, 100 = right. speed: 0 = stop.
 
     throttle: the byte for any speed above 0. steer: how far the wheels turn.
+    boost: extra throttle in a full turn, because turned wheels slow the car down.
     """
-    throttle = max(THROTTLE_STOP, min(THROTTLE_MAX, throttle))      # never reverse
     steer = max(0, min(STEER_MAX, steer))
     wheel = max(0, min(100, wheel))
+    throttle = round(throttle + max(0, boost) * abs(wheel - 50) / 50)
+    throttle = max(THROTTLE_STOP, min(THROTTLE_MAX, throttle))      # never reverse
     if FLIP_WHEEL:
         wheel = 100 - wheel
     packet = bytearray(BASE_PACKET)
@@ -40,8 +42,8 @@ STOP = build_packet(50, 0)
 
 
 class Car:
-    def __init__(self, ip=CAR_IP, port=CAR_PORT, throttle=THROTTLE_GO, steer=STEER):
-        self.throttle, self.steer = throttle, steer
+    def __init__(self, ip=CAR_IP, port=CAR_PORT, throttle=THROTTLE_GO, steer=STEER, boost=0):
+        self.throttle, self.steer, self.boost = throttle, steer, boost
         self.address = (ip, port)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.command = (STOP, 0.0)          # last packet, and when it was given
@@ -51,7 +53,7 @@ class Car:
 
     def send(self, wheel, speed):
         """Give a new command. The background thread sends it."""
-        packet = build_packet(wheel, speed, self.throttle, self.steer)
+        packet = build_packet(wheel, speed, self.throttle, self.steer, self.boost)
         self.command = (packet, time.perf_counter())
 
     def run(self):

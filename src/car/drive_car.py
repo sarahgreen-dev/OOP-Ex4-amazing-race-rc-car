@@ -4,6 +4,7 @@ python src/car/drive_car.py         steering only, the car does not move
 python src/car/drive_car.py --go    the car really drives
 python src/car/drive_car.py --video recordings/x_original.mp4
                                     check the lane detection on a saved video, no car
+On white paper add: --track white --steer 127  (steering that fits the late video)
 
 Q, ESC, SPACE or closing the window = stop and exit.
 (Q needs an English keyboard. ESC and SPACE always work.)
@@ -21,8 +22,8 @@ import numpy as np
 
 from car.camera import Camera, resize
 from car.car import STEER, THROTTLE_GO, Car
-from car.car_lane import CarLaneDetector
-from control.controller import Controller
+from car.car_controller import CONTROLLERS
+from car.car_lane import TRACKS
 from process_video import draw
 
 WINDOW = "RC car"
@@ -50,8 +51,8 @@ def open_video(path, fps, frame):
     return writer
 
 
-def drive(camera, car, go, table, base, videos):
-    detector, controller = CarLaneDetector(), Controller()
+def drive(camera, car, go, table, base, videos, track="auto"):
+    detector, controller = TRACKS[track](), CONTROLLERS[track]()
     picture = np.zeros((478, 848, 3), np.uint8)     # black until the first frame
     mode = "" if go else "STEERING ONLY"
     last, n, begin = 0, 0, time.perf_counter()
@@ -61,7 +62,7 @@ def drive(camera, car, go, table, base, videos):
         frame, number = camera.read()
         if camera.lost:
             car.send(50, 0)
-            detector, controller = CarLaneDetector(), Controller()     # forget the old lane
+            detector, controller = TRACKS[track](), CONTROLLERS[track]()     # forget the old lane
             show(picture, "VIDEO LOST")
             connecting = last == 0 and time.perf_counter() - begin < CONNECT_TIME
             if not warned and not connecting:
@@ -90,12 +91,12 @@ def drive(camera, car, go, table, base, videos):
         n += 1
 
 
-def check_video(name):
+def check_video(name, track="auto"):
     """Run the lane detection on a saved video. No car and no WiFi."""
     video = cv2.VideoCapture(name)
     if not video.isOpened():
         sys.exit(f"Cannot open video: {name}")
-    detector = CarLaneDetector()
+    detector = TRACKS[track]()
     counts = dict.fromkeys(("dashes", "border", "hold", "lost"), 0)
     while True:
         ok, frame = video.read()
@@ -111,19 +112,19 @@ def check_video(name):
         print(f"{source}: {100 * count / frames:.1f}%")
 
 
-def main(go, throttle=THROTTLE_GO, steer=STEER):
+def main(go, throttle=THROTTLE_GO, steer=STEER, track="auto", boost=0):
     folder = Path("recordings")
     folder.mkdir(exist_ok=True)
     base = folder / time.strftime("car_%Y-%m-%d_%H-%M-%S")
     videos = []
-    car = Car(throttle=throttle, steer=steer)
+    car = Car(throttle=throttle, steer=steer, boost=boost)
     try:
         cv2.namedWindow(WINDOW)
         camera = Camera()
         with open(f"{base}.csv", "w", newline="") as f:
             table = csv.writer(f)
             table.writerow(["time", "frame", "wheel", "speed"])
-            drive(camera, car, go, table, base, videos)
+            drive(camera, car, go, table, base, videos, track)
         car.close()                                 # stop the car before anything slow
         camera.close()
     finally:                                        # also after an error or Ctrl+C
@@ -144,8 +145,12 @@ if __name__ == "__main__":
                         help="driving throttle, 128 = stop, at most 170 (default %(default)s)")
     parser.add_argument("--steer", type=int, default=STEER,
                         help="how far the wheels turn, at most 127 (default %(default)s)")
+    parser.add_argument("--boost", type=int, default=0,
+                        help="extra throttle in a full turn (default %(default)s)")
+    parser.add_argument("--track", choices=TRACKS, default="auto",
+                        help="the track and its steering (default %(default)s)")
     args = parser.parse_args()
     if args.video:
-        check_video(args.video)
+        check_video(args.video, args.track)
     else:
-        main(args.go, args.throttle, args.steer)
+        main(args.go, args.throttle, args.steer, args.track, args.boost)
