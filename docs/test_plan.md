@@ -61,8 +61,6 @@ Results (run 1 on 26 Dec 2026, runs 2-10 on 28 Dec 2026):
 
 **Result: passed.** 10 of 10 runs had at least one full lap in under 1 minute without leaving the lane (at least 9 of 10 are needed).
 
-First run (26 Dec 2026, one 60-second run): 6 laps, about 8.8 s per lap, 0 lane departures, average distance from center 9% of the allowed distance, 21 ms per frame.
-
 ## Level 4: Real car
 
 1. Hold the car in the air: check that the wheels turn the right way and that it stops when the camera is covered.
