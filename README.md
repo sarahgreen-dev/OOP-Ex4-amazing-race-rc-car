@@ -6,9 +6,42 @@
 
 An end-to-end framework that drives a mini RC car **autonomously** from its FPV (first-person view) video feed. The computer does all the controlling: no human in the loop.
 
+## Our final run: 4 laps in 1 minute
+
+**This is the run that we submit.** White class track, 28 December 2026, 20:23. The car drove the whole minute by itself.
+
 <img src="docs/img/full_lap.gif" alt="The car drives four laps by itself on the class track" width="260">
 
-Four laps in one minute on the class track (white), with no human control. The video is about 6 times faster than real life: a real lap takes about 14.5 seconds. The full video, next to the view of the car's camera, is in the [Google Drive folder](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing).
+| Lap | 1 | 2 | 3 | 4 | Together |
+|---|---|---|---|---|---|
+| Time | 14.5 s | 13.8 s | 14.5 s | 14.9 s | **58 s** |
+
+**[Watch the final run](https://drive.google.com/file/d/1CGRlE9igjKmcwbKDQloP0N-xHjntpbYl/view?usp=sharing)**: the view from above next to the car's camera, with a clock and a lap counter.
+
+| File of this run | Link |
+|---|---|
+| Original video | [open](https://drive.google.com/file/d/15HJnSOVMZZZWwGBV8vYwps9W5mi13ZUe/view?usp=sharing) |
+| Overlay video (lane center, wheel, speed) | [open](https://drive.google.com/file/d/1SaLMn5OrHhETommf_E1X5xSb6-R0HQq7/view?usp=sharing) |
+| CSV (time, frame, wheel, speed) | [open](https://drive.google.com/file/d/17iIIA8mxtbFbtiki1wQLBIlxJEynUe5P/view?usp=sharing) |
+
+The code on the `main` branch is the code of this run. The car stayed on the track, but in every lap its side went over a border line for a short time. The exact numbers are in [results.md](docs/results.md). In the videos the room is blurred for privacy. The animation is about 6 times faster than real life.
+
+## Where to find each part of the assignment
+
+| Part | Where |
+|---|---|
+| 1. Problem and scope | Sections 1 and 2 below |
+| 2. SRS | [docs/SRS.md](docs/SRS.md) |
+| 3. Review of simulations | [docs/sim_review.md](docs/sim_review.md) |
+| 4. Simulation | Donkey Car, `waveshare` track. Section 7 below explains how to run it |
+| 5. Control loop in the simulation | `src/sim/drive.py`: 6 laps in 1 minute, in 10 of 10 runs |
+| 6. Overlay on a real video | `src/process_video.py`: lane center, wheel and speed |
+| 7. Training and benchmark | [docs/test_plan.md](docs/test_plan.md), "Tuning" and levels 2 to 4 |
+| 8. Testing strategy | [docs/test_plan.md](docs/test_plan.md), and 39 automatic tests in `tests/` |
+| 9. Recorded races | [Google Drive](https://drive.google.com/drive/folders/1REVPQRWoR-CYgF4yl0znn4Ak_pCNh8rW?usp=sharing): the final run, one more run (`smoother version`) and a simulator run |
+| 10. Recorded run on the class track | The final run above |
+| 11. Description of the results | [docs/results.md](docs/results.md) |
+| Web app for the phone | Quick Start below, `src/app/` |
 
 ---
 
@@ -97,7 +130,7 @@ Given a live video feed from an FPV RC car, design a real-time control loop that
 ## 3. Approach
 
 1. **Perception (real track, black lines on white or pink):** find the black marks on the paper and convert them to positions on the floor. Short marks are the dashed center line, long marks are the solid borders. Starting from the dash closest to the car, hop from dash to dash: this chain is the lane center. If no dashes are visible, use a solid border moved half a lane width sideways. `src/car/car_lane.py` holds the settings for our car, on the white and pink tracks.
-2. **Control:** aim at a point on the lane center a short distance ahead. The angle to that point sets the wheel (0-100%, 50 = straight). Speed is reduced in turns, and drops to zero when the lane is lost.
+2. **Control:** aim at a point on the lane center a short distance ahead. The angle to that point sets the wheel (0-100%, 50 = straight). The requested speed is lower in turns, and it is zero when the lane is lost. On the real car every speed above zero is sent as one fixed motor power.
 3. **Same control code everywhere:** the goal is to use one controller for recorded video, the simulation and the live car.
 4. **Simulation:** Donkey Car simulator with the `waveshare` track (see `docs/sim_review.md`).
 
