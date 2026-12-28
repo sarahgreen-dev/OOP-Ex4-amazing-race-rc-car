@@ -1,8 +1,9 @@
-"""Lane detection for the pink track, seen by the live camera of our car.
+"""Lane detection for our car. Works on the white track and on the pink track.
 
 The method is the same as in real_lane.py. What is different here:
 - settings: the dashes are longer and the camera is tilted
-- only marks inside the pink paper count, so cracks in the floor are not dashes
+- the paper is found by its color, pink or white
+- only marks inside the paper count, so cracks in the floor are not dashes
 - a few dashes far from the last lane are not trusted
 - in a sharp turn the lane leaves the picture, so the last answer is kept longer
 """
@@ -24,13 +25,16 @@ class CarLaneDetector(LaneDetector):
 
     def on_track(self, frame):
         hue, color, light = cv2.split(cv2.cvtColor(frame, cv2.COLOR_BGR2HSV))
-        self.pink = (((hue > 145) | (hue < 10)) & (color > 50) & (light > 90)).astype(np.uint8)
-        return self.pink[int(self.h * 0.62):].mean() > self.MIN_PAPER
+        pink = ((hue > 145) | (hue < 10)) & (color > 50) & (light > 90)
+        white = (color < 60) & (light > 125)    # the gray floor is darker than this
+        road = slice(int(self.h * 0.62), None)
+        self.paper = (pink if pink[road].mean() > self.MIN_PAPER else white).astype(np.uint8)
+        return self.paper[road].mean() > self.MIN_PAPER
 
     def marks_mask(self, frame):
         mask, top = super().marks_mask(frame)
         k = self.w // 20
-        paper = cv2.copyMakeBorder(self.pink[top:], k, k, k, k, cv2.BORDER_REPLICATE)
+        paper = cv2.copyMakeBorder(self.paper[top:], k, k, k, k, cv2.BORDER_REPLICATE)
         paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
         paper = cv2.erode(paper, np.ones((9, 9), np.uint8))     # not the edge of the paper
         return mask & paper[k:-k, k:-k], top
@@ -47,6 +51,6 @@ class CarLaneDetector(LaneDetector):
             return None
         x, y = self.to_image(lane).astype(int).T
         seen = (x >= 0) & (x < self.w) & (y >= 0) & (y < self.h)
-        if seen.any() and self.pink[y[seen], x[seen]].mean() < 0.5:
+        if seen.any() and self.paper[y[seen], x[seen]].mean() < 0.5:
             return None                         # this is the floor, not our lane
         return lane

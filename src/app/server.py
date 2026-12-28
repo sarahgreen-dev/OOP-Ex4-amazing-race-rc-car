@@ -1,8 +1,10 @@
 """Smartphone web app: start and stop a race and watch it live.
 
-Usage: python src/app/server.py video.mp4
-Then open the address it prints, on this computer or on a phone in the same Wi-Fi.
+Usage: python src/app/server.py video.mp4       a recorded video
+       python src/app/server.py --car           the real car (connect to its WiFi first)
+Then open the address it prints, on this computer or on a connected phone.
 """
+import argparse
 import socket
 import sys
 import time
@@ -18,6 +20,10 @@ PORT = 8000
 
 def create_app(race):
     app = Flask(__name__)
+
+    @app.before_request
+    def phone_is_here():
+        race.phone_seen = time.perf_counter()
 
     @app.get("/")
     def page():
@@ -51,22 +57,34 @@ def create_app(race):
     return app
 
 
-def my_address():
-    """The address of this computer in the Wi-Fi network."""
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        try:
-            s.connect(("10.255.255.255", 1))    # sends nothing
-            return s.getsockname()[0]
-        except OSError:
-            return "127.0.0.1"
+def my_addresses():
+    """All the network addresses of this computer (WiFi, USB cable to a phone...)."""
+    try:
+        found = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)
+    except OSError:
+        return []
+    return sorted({a[4][0] for a in found if not a[4][0].startswith("127.")})
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit(__doc__)
-    if not Path(sys.argv[1]).is_file():
-        sys.exit(f"Cannot find the video: {sys.argv[1]}")
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("video", nargs="?", help="a recorded video")
+    parser.add_argument("--car", action="store_true", help="drive the real car")
+    parser.add_argument("--throttle", type=int, default=138, help="motor power, at most 170")
+    parser.add_argument("--steer", type=int, default=64, help="how far the wheels turn, at most 127")
+    args = parser.parse_args()
+    if args.car == bool(args.video):
+        parser.error("give a video file or --car")
+    if args.car:
+        from app.live_race import LiveRace
+        race = LiveRace(args.throttle, args.steer)
+    elif Path(args.video).is_file():
+        race = Race(args.video)
+    else:
+        sys.exit(f"Cannot find the video: {args.video}")
     print(f"\n  On this computer: http://localhost:{PORT}")
-    print(f"  On your phone:    http://{my_address()}:{PORT}   (same Wi-Fi)")
+    for address in my_addresses():
+        print(f"  On your phone, try: http://{address}:{PORT}")
     print("  To close: Ctrl+C\n")
-    create_app(Race(sys.argv[1])).run(host="0.0.0.0", port=PORT, threaded=True)
+    create_app(race).run(host="0.0.0.0", port=PORT, threaded=True)
