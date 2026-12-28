@@ -1,6 +1,7 @@
 """Read the live video of the car and keep only the newest frame."""
 import threading
 import time
+from collections import deque
 
 import cv2
 
@@ -41,11 +42,15 @@ class Camera:
             fps = video.get(cv2.CAP_PROP_FPS)
             if 5 <= fps <= 60:                  # live streams sometimes report nonsense
                 self.fps = fps
+            times = deque(maxlen=100)           # when the last pictures came
             while self.running:
                 ok, frame = video.read()
                 if not ok:
                     break
                 self.latest = (resize(frame), self.latest[1] + 1, time.perf_counter())
+                times.append(self.latest[2])
+                if len(times) == 100:           # the real rate, not what the car reports
+                    self.fps = max(1, round(99 / (times[-1] - times[0])))
             video.release()
             time.sleep(0.2)
 
