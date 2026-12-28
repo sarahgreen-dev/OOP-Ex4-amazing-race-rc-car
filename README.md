@@ -8,30 +8,35 @@ An end-to-end framework that drives a mini RC car **autonomously** from its FPV 
 
 ---
 
-## Quick Start: drive the car (Windows)
+## Quick Start: drive the car
 
-**Once, with normal internet:**
+Works on **Windows** and on a **Mac**. Do steps 1 to 3 with your normal internet.
 
-1. Install [Python 3](https://www.python.org/downloads/) (tick "Add python.exe to PATH") and [Git](https://git-scm.com/downloads).
-2. Open PowerShell and run:
+1. Install [Python 3](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads). On Windows, tick "Add python.exe to PATH" when you install Python.
+2. Open PowerShell (Windows) or Terminal (Mac) and run:
 
 ```bash
 git clone https://github.com/sarahgreen-dev/OOP-Ex4-amazing-race-rc-car.git
 cd OOP-Ex4-amazing-race-rc-car
-python -m pip install -r requirements.txt
 ```
 
-**Every time you drive:**
+3. Start the app. The first time, it installs what it needs and takes a few minutes.
 
-1. Turn on the car and wait for the blinking green light.
-2. Connect the computer to the car's WiFi. The password is the last 8 digits of the network name. Only one device can be connected to the car, so disconnect any phone from it.
-3. Double-click `start_app.bat` and press 1 for the white track or 2 for the pink track (no full lap on the pink track yet).
-4. The app opens in the browser. If it does not, open **http://localhost:8000** on the same computer. The link works only while `start_app.bat` is running.
-5. **First time: hold the car in the air.** Press START and check that the wheels turn, then press STOP and check that they stop.
-6. Put the car in the middle of the lane, on a straight part, and press START. It drives by itself for 1 minute. STOP stops it at any time.
-7. To finish, press STOP and only then close the black window.
+| Computer | How to start |
+|---|---|
+| Windows | Double-click `start_app.bat` in the project folder, or run `.\start_app.bat` |
+| Mac | Run `bash start_app.command` |
 
-**Use it from your phone:** connect the phone to the computer with a USB cable and turn on USB tethering (on an iPhone: Personal Hotspot). Then open on the phone one of the addresses that the black window shows. If one does not open, try the next.
+4. Turn on the car and wait for the blinking green light. Connect the computer to the car's WiFi. The password is the last 8 digits of the network name. Only one device can be connected to the car, so disconnect any phone from it.
+5. Go back to the window of the app, press Enter, and choose 1 for the white track or 2 for the pink track (no full lap on the pink track yet).
+6. The app opens in the browser. If it does not, open **http://localhost:8000** on the same computer. The link works only while the app is running.
+7. **First time: hold the car in the air.** Press START and check that the wheels turn, then press STOP and check that they stop.
+8. Put the car in the middle of the lane, on a straight part, and press START. It drives by itself for 1 minute. STOP stops it at any time.
+9. To finish, press STOP and only then close the window.
+
+Next time, start from step 3.
+
+**Use it from your phone:** connect the phone to the computer with a USB cable and turn on USB tethering (on an iPhone: Personal Hotspot). Then open on the phone one of the addresses that the window of the app shows. If one does not open, try the next.
 
 **What you see in the app:**
 
@@ -52,9 +57,10 @@ After every race, the original video, the video with the marks and a CSV file ar
 | Problem | What to do |
 |---|---|
 | "Cannot see the car's camera" | Check that the computer is still on the car's WiFi, then turn the car off and on and connect again |
-| "No module named ..." | Go back to normal internet and run the `pip install` line again |
+| "No module named ..." or the installation stopped | Go back to normal internet, delete the `.venv` folder and start the app again |
 | "Lane lost" and the car does not move | Put the car on the track, so that the camera sees the dashed line |
-| The app does not open on the phone | Allow Python in the Windows firewall message, or use the app on the computer |
+| The computer asks to allow network access | Allow it (Windows firewall, or "local network" on a Mac) |
+| The app does not open on the phone | Use the app on the computer, it is the same page |
 
 No car? See section 7 for running on a recorded video or in the simulator.
 
@@ -138,6 +144,7 @@ Example recordings (original, overlay and CSV): [Google Drive folder](https://dr
 │   └── test_live_race.py      # tests of the web app with the real car
 ├── recordings/                # outputs (created when you run the code)
 ├── start_app.bat              # Windows: starts the phone app for the real car
+├── start_app.command          # Mac: the same
 ├── requirements.txt
 └── requirements-sim.txt       # extra package for the simulator
 ```
@@ -204,7 +211,7 @@ Press ESC or SPACE in the video window to stop the car and exit. Every run saves
 python src/app/server.py --car --track white --throttle 146 --steer 127
 ```
 
-On Windows, double-click `start_app.bat` and choose the track, instead of typing the command.
+`start_app.bat` (Windows) and `start_app.command` (Mac) do the same without typing the command.
 
 Press STOP on the phone to stop the car.
 
