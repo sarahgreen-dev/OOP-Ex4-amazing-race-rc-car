@@ -1,0 +1,52 @@
+# Results
+
+**Authors:** Nerya Azani, Sarah Green
+
+Our car drives by itself. It completed a full lap on a white track in about 34 seconds without leaving the lane, and 6 laps per minute in the simulator. On the pink track it has not completed a lap yet.
+
+## What we built
+
+The computer receives live video from the car and sends back two commands: wheel and speed. For every picture the program does three things:
+
+1. It finds the dashed line in the middle of the lane. If the dashes are not visible, it uses the solid border line instead.
+2. It picks a point on that line, a short distance ahead of the car.
+3. It steers toward that point. The harder it needs to turn, the lower the speed it asks for.
+
+The same control method runs on recorded videos, in the simulator and on the real car. On the real car the speed is still one fixed value.
+
+## Results
+
+| Test | Result | Target | Passed |
+|---|---|---|---|
+| Simulator, 10 runs of 1 minute | 6 laps in every run, 0 lane departures | 1 lap, in 9 of 10 runs | Yes |
+| Course video 5 (white track) | Lane found in 97% of the frames | 95% | Yes |
+| Course video 5, 20 frames checked by eye | 19 correct | 19 | Yes |
+| Course video 5, slowest 5% of the frames | Above 40.7 ms (average 28.5 ms) | Below 40 ms | No, slightly over |
+| Real car, white track (27 Dec) | Full lap in about 34 s, inside the lane | 1 lap in under 60 s | Yes |
+| Real car, pink track (27 Dec) | About 70 s of driving without help, then left the lane in a sharp turn | 1 lap in under 60 s | Not yet |
+
+The 34 seconds were measured from a phone video, so they can be off by about a second. The full test method is in [test_plan.md](test_plan.md).
+
+## What was difficult
+
+**The pink track.** The detection was tuned on white tracks, and at first it found almost nothing on the pink one. The pink color was stronger than we expected, the dashes were longer and the camera was tilted. We gave this track its own settings in `src/car/car_lane.py`.
+
+**Getting a car and a track.** It was hard to get a car and a surface to practice on. Cars were limited, and every surface was different: its color, the length of the dashes and the shape of the turns. Settings that worked on one track did not always work on the next one.
+
+**Sharp turns.** In a sharp turn the dashed line leaves the picture. The program then mistook the lines between the floor tiles for the lane, the wheel straightened and the car drove out. Now only marks on the paper count, and the car keeps turning for a moment when the line disappears. This is the same recording from the car, before and after the change:
+
+| | Before | After |
+|---|---|---|
+| Lane found (dashes or border) | 87.1% | 92.8% |
+| Lane lost | 12.6% | 6.9% |
+
+Part of this recording was made while we were holding the car, so some of the lost frames are correct.
+
+## What does not work well yet
+
+- The car is rather slow. On the pink track we estimate a lap would take about 3.5 minutes at the speed we used.
+- We have not completed a lap on the pink track. The fix for sharp turns was checked on a recording from that track, but the car has not driven there again since.
+
+## What we would do differently
+
+We would practice on different tracks from the beginning. We tuned the detection on white tracks, so the pink track surprised us late in the project. Testing several colors, dash lengths and turns early would have shown us these problems much sooner.
